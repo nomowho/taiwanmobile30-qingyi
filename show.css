@@ -484,3 +484,38 @@ body:has(.pause[aria-label="播放動畫"]) .edge i:before{animation-play-state:
  .entry-book .scene[data-view=lanyard]{height:min(84vw,360px)}
  .entry-book:has(.portrait-pass) .wrap{padding-top:min(73vw,320px)}
 }
+
+/* 2003 / 2027 dialogue: retain the article cover as an archival entry point. */
+.dialogue-intro{display:grid;grid-template-columns:170px minmax(0,1fr);gap:clamp(24px,4vw,52px);align-items:center;padding:8px 0 clamp(40px,6vw,70px)}
+.dialogue-intro figure{margin:0;max-width:170px}
+.dialogue-intro figure img{width:100%;height:auto;box-shadow:0 9px 30px #0005}
+.dialogue-intro h2{font-size:clamp(30px,3.3vw,47px);margin:13px 0}
+.dialogue-intro p:not(.kicker){font-size:16px;line-height:1.85;color:#e5d6c7}
+.dialogue-intro a,.dialogue-topic .dialogue-source{display:inline-block;color:var(--gold);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.dialogue-intro .dialogue-disclosure{margin:14px 0 0;color:#c7ac92;font-size:13px!important}
+.dialogue-topic{padding:clamp(35px,5vw,58px) 0;border-top:1px solid #c78f654e}
+.dialogue-question{max-width:890px}
+.dialogue-question .kicker{color:#ffc995;font-size:16px;letter-spacing:.12em}
+.dialogue-question h2{margin-top:9px;font-size:clamp(26px,3.1vw,43px);font-weight:800;line-height:1.4;letter-spacing:-.02em;text-wrap:balance}
+.dialogue-question>p:last-child{margin:10px 0 0;color:#debf9f;font-size:16px}
+.dialogue-topic .dialogue-grid{gap:0;margin-top:23px}
+.dialogue-topic .dialogue-grid section{padding:24px 28px 6px 0;border-top:1px solid #bda68f45}
+.dialogue-topic .dialogue-grid section:nth-child(even){padding:24px 0 6px 28px;border-left:1px solid #bd82556b;background:linear-gradient(90deg,#c28a5311,transparent 86%)}
+.dialogue-topic .dialogue-grid h3{font-size:clamp(21px,2.25vw,31px);line-height:1.45;margin:13px 0 16px}
+.dialogue-topic .dialogue-grid p:not(.kicker){max-width:none;line-height:1.9;font-size:16px}
+.dialogue-topic .dialogue-grid section:nth-child(even) .kicker{color:#ffd2a0}
+.dialogue-topic .dialogue-source{font-size:13px;color:#d1ad8c;padding:2px 0}
+.conversation .button{margin-top:12px}
+@media(max-width:720px){
+ .dialogue-intro{grid-template-columns:92px minmax(0,1fr);align-items:start;gap:17px}
+ .dialogue-intro h2{font-size:24px;margin:8px 0;line-height:1.35}
+ .dialogue-intro p:not(.kicker){font-size:14px;line-height:1.75}
+ .dialogue-intro .dialogue-disclosure{font-size:12px!important}
+ .dialogue-intro a{font-size:13px}
+ .dialogue-question .kicker{font-size:14px}
+ .dialogue-question h2{font-size:27px}
+ .dialogue-topic .dialogue-grid section,.dialogue-topic .dialogue-grid section:nth-child(even){padding:21px 0 10px;border-left:none}
+ .dialogue-topic .dialogue-grid section:nth-child(even){background:#c28a5310;padding:20px 14px 12px}
+ .dialogue-topic .dialogue-grid h3{font-size:23px;margin-top:9px}
+ .dialogue-topic .dialogue-grid p:not(.kicker){font-size:16px}
+}

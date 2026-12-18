@@ -189,7 +189,7 @@ function home(){
     <section id="dialog" tabindex="-1" class="interlude">${image('wave','',true)}<div class="wrap">
     <p class="kicker">03　／　2003 × 2027</p><h2 class="display">雙領袖跨時空對談</h2>
     ${portraits(true)}
-    <p>2003 年，《遠見》以〈蔡明忠要當台灣真正的大哥大〉為題刊出封面專訪。二十四年後，我們想問林之晨，今天的「大哥大」該為誰解決什麼問題？</p><a class="button secondary" href="#interview">走進對談 ${arrow()}</a>
+    <p>2003 年，《遠見》以〈蔡明忠要當台灣真正的大哥大〉為題刊出封面專訪。二十四年後，我們以競爭、風險與底線三個議題，向林之晨提出新時代的問題。</p><a class="button secondary" href="#interview">走進對談 ${arrow()}</a>
     </div></section><div class="signoff">繼續 Open Possible，為你能所不能</div>`;
 }
 function storyPage(story){
@@ -225,25 +225,61 @@ function storyPage(story){
     <div class="story-more"><div class="wrap"><a class="text-link" href="#story/${next.id}">下一則｜${next.title}</a><a class="text-link" href="#interview">雙領袖跨時空對談</a>
     <a class="button more-stories" href="#partners/${story.room}"><strong lang="en">MORE</strong>全部夥伴故事</a></div></div>`;
 }
+const dialogueTopics=[
+  {
+    theme:'談競爭',
+    title:'從搶占通路與規模，到重新定義「強大」',
+    question:'當市場已經成形，下一場競爭該比什麼？',
+    pastTitle:'從爭取門號，走向經營既有客戶',
+    past:'2003 年電信市場進入三雄競爭。蔡明忠判斷，靠手機補貼擴張用戶的階段即將結束，未來的重點是鞏固既有客戶，深化服務使用。當時富邦也開始思考，如何讓電信通路與金融資源產生綜效。',
+    futureTitle:'強大的企業，也讓合作夥伴更有能力',
+    future:'今天，衡量電信公司的競爭力，我會看它能替多少人創造新的可能性。當餐廳有能力導入 AI、新創有資源把服務帶到海外、中小企業能使用原本難以負擔的算力，整個產業的能力才會一起提升。我們希望把網路、通路、AI 和雲端變成夥伴可以使用的資源，讓彼此都能創造下一階段的成長。',
+    link:['台灣大｜2025 科技電信與企業賦能策略','https://corp.taiwanmobile.com/press-release/news/press_20250701_340661.html']
+  },
+  {
+    theme:'談風險',
+    title:'從市場與營運考驗，延伸至永續與社會信任',
+    question:'企業一旦跨入新的領域，如何承擔隨之而來的風險？',
+    pastTitle:'在擴張的同時，掌握經營風險',
+    past:'當年太電集團財務狀況轉差，富邦為防止台灣固網與台灣大的資金遭挪用，以法律程序介入，最後取得經營權。蔡明忠在報導中談到，集團發展新事業之際，已更重視風險控管。',
+    futureTitle:'韌性、資安與減碳，都要進入經營決策',
+    future:'當企業和政府把更多工作交給科技，台灣大要承擔的責任也變大了。災害來時，通訊能不能維持？客戶把資料交給我們，能不能安心？AI 帶動用電需求之後，能源能否永續？我希望這些問題從一開始就進入投資及產品決策，讓成長的每一步都有能力承受風險，也讓合作夥伴願意把長期的需求交給我們。',
+    link:['台灣大｜2026 AI 行動網路與 ESG 合作','https://corp.taiwanmobile.com/press-release/news/press_20260304_596399.html']
+  },
+  {
+    theme:'談底線',
+    title:'工具與賽局全換，始終守住對人的承諾',
+    question:'無論環境如何改變，一家企業必須守住什麼？',
+    pastTitle:'讓公司治理與社會信任跟上企業規模',
+    past:'2003 年報導記錄了投資人對公司治理與財務透明的期待，也呈現外界對富邦在擴張後贏得社會尊重的期許。從這段歷史回望，企業做大以後，如何對股東、客戶及社會負責，同樣是當時的重要命題。',
+    futureTitle:'讓每個人都能安心把需要交給我們',
+    future:'科技一直會變，但我希望台灣大對人的承諾能維持很久。守護家人的防詐工具、災難時的一通電話、店家的一筆訂單，都是客戶把重要的事交給我們的時刻。我們要把服務做好、保護資料，並讓新的科技能力也能走進資源較少的地方。企業走了三十年，下一個三十年的價值，還是要從這些人的真實生活裡找答案。',
+    link:['台灣大｜2026 數位信任基礎與跨業防詐','https://corp.taiwanmobile.com/press-release/news/press_20260707_407016.html']
+  }
+];
 function interviewPage(){
   return `<section class="interview-hero">${image('wave')}
     <div class="interview-title"><p class="kicker">2003 × 2027｜雙領袖跨時空對談</p>
-    <h1 id="view-title" tabindex="-1">變局中的兩次選擇</h1><p>重讀蔡明忠的封面專訪，向林之晨提出三道新問題。</p></div>
+    <h1 id="view-title" tabindex="-1">什麼才是真正的大哥大？</h1><p>從蔡明忠 2003 年的經營抉擇，到林之晨 2027 年的三道新提問。</p></div>
     ${portraits()}
     </section>
     <div class="conversation"><div class="wrap">
-      <p class="kicker">跨越二十四年的提問</p><h2 class="display">身處變局，如何看待跨界的風險？</h2>
-      <div class="dialogue-grid">
-        <section><p class="kicker">2003｜《遠見》第 206 期</p><h3>蔡明忠要當台灣真正的大哥大</h3>
-          <p>市場競爭激烈，補貼戰尚未止息。蔡明忠接手台灣大哥大時，面對的是如何調整經營方向、守住公司治理與對用戶的承諾。</p>
-          <figure>${image('cover','2003 年 8 月《遠見》封面，蔡明忠要當台灣真正的大哥大',true)}</figure>
-          <a href="https://www.gvm.com.tw/article/8769" target="_blank" rel="noopener noreferrer">閱讀 2003 年《遠見》專訪 ↗</a>
-        </section>
-        <section><p class="kicker">2027｜林之晨擬訪題綱</p><h3>從電信跨入 AI 與永續</h3>
-          <p>01　如果從第一線工作出發，哪些問題適合先用 AI 解決？</p><p>02　企業和新創一起做場域實驗，該用什麼指標判斷成果？</p>
-          <p>03　當投入同時涵蓋網路、算力與永續，如何讓合作夥伴分享成果，並把一次專案變成可以持續的合作？</p>
-        </section>
+      <div class="dialogue-intro">
+        <figure>${image('cover','2003 年 8 月《遠見》封面，蔡明忠要當台灣真正的大哥大',true)}</figure>
+        <div><p class="kicker">2003｜《遠見》第 206 期</p><h2 class="display">二十四年，三個經營命題</h2>
+          <p>2003 年，蔡明忠接掌台灣大哥大，面對電信市場與集團經營的新局勢。2027 年，從競爭、風險與底線三道問題，想像科技電信如何與台灣社會一起走向下一階段。</p>
+          <a href="https://www.gvm.com.tw/article/8769" target="_blank" rel="noopener noreferrer">閱讀 2003 年《遠見》原訪</a>
+          <p class="dialogue-disclosure">2003 年為原報導觀點及背景摘要。2027 年為依公開經營策略撰寫的模擬回答，尚未進行訪談。</p>
+        </div>
       </div>
+      ${dialogueTopics.map(topic=>`<article class="dialogue-topic">
+        <div class="dialogue-question"><p class="kicker">${topic.theme}</p><h2>${topic.title}</h2><p>${topic.question}</p></div>
+        <div class="dialogue-grid">
+          <section><p class="kicker">2003｜蔡明忠　原報導摘要</p><h3>${topic.pastTitle}</h3><p>${topic.past}</p></section>
+          <section><p class="kicker">2027｜林之晨　模擬回答</p><h3>${topic.futureTitle}</h3><p>${topic.future}</p>
+          <a class="dialogue-source" href="${topic.link[1]}" target="_blank" rel="noopener noreferrer">撰擬參考｜${topic.link[0]}</a></section>
+        </div>
+      </article>`).join('')}
       <a class="button secondary" href="#invitation">回到展廳入口</a>
     </div></div>`;
 }
