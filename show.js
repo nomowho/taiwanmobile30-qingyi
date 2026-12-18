@@ -158,7 +158,7 @@ function focusStory(s){
 }
 function timeline(){
  return `<section id="history" tabindex="-1" aria-labelledby="histitle"><div class="wrap">
- <p class="chapterlabel">02　／　1997 — 2026</p><h2 class="display" id="histitle">30 年影響力事件地圖</h2>
+ <p class="chapterlabel">03　／　1997 — 2026</p><h2 class="display" id="histitle">30 年影響力事件地圖</h2>
  <p class="sub">從做生意、做公益、緊急救援，到永續、文化與運動。選一個議題，沿著三個十年，看台灣大和夥伴一起做過哪些事。</p>
  <div class="ruler"><div class="filters" role="group" aria-label="依議題篩選">${topics.map((topic,i)=>`<button data-action="topic" data-i="${i}" aria-pressed="${i===topicIndex}">${topic}</button>`).join('')}</div>
  <div class="decades" role="group" aria-label="跳至年代">${dates.map((date,i)=>`<button data-action="decade" data-i="${i}">${date}</button>`).join('')}</div></div>
@@ -185,12 +185,12 @@ function portraits(preview=false){
   </div>`;
 }
 function home(){
-  return `${launch()}${entrance()}${timeline()}
+  return `${launch()}${entrance()}
     <section id="dialog" tabindex="-1" class="interlude">${image('wave','',true)}<div class="wrap">
-    <p class="kicker">03　／　2003 × 2027</p><h2 class="display">雙領袖跨時空對談</h2>
+    <p class="kicker">02　／　2003 × 2027</p><h2 class="display">雙領袖跨時空對談</h2>
     ${portraits(true)}
     <p>2003 年，《遠見》以〈蔡明忠要當台灣真正的大哥大〉為題刊出封面專訪。二十四年後，我們以競爭、風險與底線三個議題，向林之晨提出新時代的問題。</p><a class="button secondary" href="#interview">走進對談 ${arrow()}</a>
-    </div></section><div class="signoff">繼續 Open Possible，為你能所不能</div>`;
+    </div></section>${timeline()}<div class="signoff">繼續 Open Possible，為你能所不能</div>`;
 }
 function storyPage(story){
   const room=exhibits.filter(s=>s.room===story.room);
@@ -311,7 +311,7 @@ function update(){
  }
  const arr=all('.dates article'), offset=line(),track=$('.track').getBoundingClientRect();
  const h=$('#history').getBoundingClientRect().top, p=$('#invitation').getBoundingClientRect().top;
- mark($('#dialog').getBoundingClientRect().top<innerHeight*.55?'interview':h<innerHeight*.42?'history':p<innerHeight*.42?'invitation':'home');
+ mark(h<innerHeight*.42?'history':$('#dialog').getBoundingClientRect().top<innerHeight*.55?'interview':p<innerHeight*.42?'invitation':'home');
  const cur=Math.max(0,arr.filter(x=>x.getBoundingClientRect().top<offset+Math.min(155,innerHeight*.19)).length-1);
  if(cur!==active||!arr[cur].classList.contains('on')){
    active=cur;const row=arr[cur];
