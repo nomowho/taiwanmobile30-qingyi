@@ -111,7 +111,7 @@ function entrance(){
       <p class="hero-lead">${selected.badge}<br>選一幅畫，走進夥伴的故事。</p>
       <button class="text-link change-gallery" data-action="welcome" type="button">更換觀展身分</button>`;
   }
-  return `<section class="hero entry-book${stage===3?' museum':''}" id="invitation" tabindex="-1" aria-labelledby="invitation-title">
+  return `<section class="hero entry-book${stage===3?' museum':''}" id="invitation" data-stage="${stage}" tabindex="-1" aria-labelledby="invitation-title">
       <div class="scene" data-view="${scenes[stage]}">${stage===2?hangingPass(selected):image(scenes[stage])}</div>${stage===3 ? '<div class="door-panes" aria-hidden="true"></div>' : ''}
       <div class="wrap"><div class="hero-copy">${content}</div>${stage===3?museumWall():''}</div>${progress()}</section>`;
 }
@@ -186,6 +186,13 @@ function portraits(preview=false){
 }
 function home(){
   return `${launch()}${entrance()}
+    <div class="era-transition" role="group" aria-label="跨越二十四年的對談">
+      <div class="wrap era-track">
+        <div class="era-point"><time datetime="2003">2003</time><span>《遠見》封面專訪</span></div>
+        <div class="era-span"><span>24 年</span></div>
+        <div class="era-point era-next"><time datetime="2027">2027</time><span>30 週年擬訪</span></div>
+      </div>
+    </div>
     <section id="dialog" tabindex="-1" class="interlude">${image('wave','',true)}<div class="wrap">
     <p class="kicker">02　／　2003 × 2027</p><h2 class="display">雙領袖跨時空對談</h2>
     ${portraits(true)}
@@ -284,7 +291,7 @@ function interviewPage(){
     </div></div>`;
 }
 
-let topicIndex=0,choice=0,active=0,paused=reduced.matches,dispose=()=>{},observer;
+let topicIndex=0,choice=0,active=0,paused=reduced.matches,dispose=()=>{},observer,invitationObserver;
 const $=s=>document.querySelector(s);
 const all=s=>Array.from(document.querySelectorAll(s));
 const behavior=()=>reduced.matches?'instant':'smooth';
@@ -296,6 +303,38 @@ function line(){return ($('.mast').offsetHeight+($('.ruler')?.offsetHeight||0)+1
 function setClockOffset(){
  const clock=$('.clock');
  if(clock)clock.style.setProperty('--clock-offset',line()+'px');
+}
+function setupInvitationPin(){
+ invitationObserver?.disconnect();
+ const panel=$('#invitation');
+ if(!panel||panel.dataset.stage!=='0')return;
+ updateInvitationPin();
+ invitationObserver=new ResizeObserver(updateInvitationPin);
+ invitationObserver.observe(panel);
+}
+function updateInvitationPin(){
+ const panel=$('#invitation');
+ if(!panel||panel.dataset.stage!=='0')return;
+ if(reduced.matches){
+   panel.removeAttribute('data-pinned');
+   panel.inert=false;
+   return;
+ }
+ const header=$('.mast').offsetHeight;
+ const top=Math.min(header,innerHeight-panel.offsetHeight);
+ panel.style.setProperty('--invitation-top',top+'px');
+ const startingPosition=$('.launch').getBoundingClientRect().bottom;
+ panel.toggleAttribute('data-pinned',startingPosition<top-1);
+ panel.inert=$('.era-transition').getBoundingClientRect().top<=header;
+}
+function scrollToInvitation(scrollBehavior){
+ const panel=$('#invitation');
+ if(panel.dataset.stage==='0'){
+   panel.inert=false;
+   panel.removeAttribute('data-pinned');
+   const top=$('.launch').getBoundingClientRect().bottom+scrollY-$('.mast').offsetHeight;
+   scrollTo({top,behavior:scrollBehavior});
+ }else panel.scrollIntoView({behavior:scrollBehavior});
 }
 function update(){
  const bar=$('.ruler');
@@ -310,7 +349,8 @@ function update(){
    return;
  }
  const arr=all('.dates article'), offset=line(),track=$('.track').getBoundingClientRect();
- const h=$('#history').getBoundingClientRect().top, p=$('#invitation').getBoundingClientRect().top;
+ updateInvitationPin();
+ const h=$('#history').getBoundingClientRect().top, p=$('.launch').getBoundingClientRect().bottom;
  mark(h<innerHeight*.42?'history':$('#dialog').getBoundingClientRect().top<innerHeight*.55?'interview':p<innerHeight*.42?'invitation':'home');
  const cur=Math.max(0,arr.filter(x=>x.getBoundingClientRect().top<offset+Math.min(155,innerHeight*.19)).length-1);
  if(cur!==active||!arr[cur].classList.contains('on')){
@@ -336,6 +376,7 @@ function setup(){
  observer?.disconnect();
  observer=new IntersectionObserver(items=>items.forEach(item=>{if(item.isIntersecting){item.target.classList.add('seen');observer.unobserve(item.target)}}),{threshold:.07});
  all('.chooser,.chapter-inner,.section-head,.dialogue-grid,.duo-preview,.event').forEach(el=>{el.classList.add('reveal');observer.observe(el)});
+ setupInvitationPin();
  setClockOffset();
  update()
 }
@@ -375,7 +416,8 @@ function showRoute(moveFocus=true){
  mark(story||partner?'invitation':route);
  document.title=(story?story.role+'｜':partner?'全部夥伴故事｜':route==='interview'?'跨時空對談｜':'')+'情義有你・力｜台灣大哥大 30 週年特展';
  const target=['invitation','history','dialog'].includes(route)?$('#'+route):null;
- if(target)target.scrollIntoView({behavior:moveFocus&&scrollY<innerHeight*2?behavior():'instant'});
+ if(route==='invitation')scrollToInvitation(moveFocus&&scrollY<innerHeight*2?behavior():'instant');
+ else if(target)target.scrollIntoView({behavior:moveFocus&&scrollY<innerHeight*2?behavior():'instant'});
  else window.scrollTo({top:0,behavior:'instant'});
  if(moveFocus)(target||$('#view-title,#entry-title,#partners-title'))?.focus({preventScroll:true});
  schedule();
@@ -383,7 +425,8 @@ function showRoute(moveFocus=true){
 function replaceEntrance(nextStage){
  stage=nextStage;
  $('#invitation').outerHTML=entrance();
- $('#invitation').scrollIntoView({behavior:'instant'});
+ setupInvitationPin();
+ scrollToInvitation('instant');
  $('#invitation-title').focus({preventScroll:true});
  schedule();
 }
