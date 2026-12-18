@@ -147,14 +147,14 @@ function museumWall(){
     ${exhibits.filter(s=>s.room===selected.id).map(s=>{
       return `<a class="exhibit" href="#story/${s.id}">
         <div class="exhibit-art">${exhibitImage(s)}${carvedFrame(s.id)}</div>
-        <h3 class="exhibit-label">${s.title.replace('，','，<wbr>')}</h3>
+        <div class="exhibit-caption"><p class="case-project">${projectNames[s.id]}</p><h3 class="exhibit-label">${s.title.replace('，','，<wbr>')}</h3></div>
       </a>`;
     }).join('')}
   </nav></div>`;
 }
 function focusStory(s){
  return `<a href="#story/${s.id}" class="storypic">${image(s.image,s.alt)}<small class="illustration">AI 情境示意</small><span>${s.person} <b>↗</b></span></a>
- <div class="caption"><h3><a href="#story/${s.id}">${s.title}</a></h3><a class="jump" href="#story/${s.id}">閱讀故事 ↗</a></div>`;
+ <div class="caption"><div class="caption-title"><p class="case-project">${projectNames[s.id]}</p><h3><a href="#story/${s.id}">${s.title}</a></h3></div><a class="jump" href="#story/${s.id}">閱讀故事 ↗</a></div>`;
 }
 function timeline(){
  return `<section id="history" tabindex="-1" aria-labelledby="histitle"><div class="wrap">
@@ -198,7 +198,7 @@ function storyPage(story){
   return `<section class="feature" data-story-id="${story.id}">
       ${exhibitImage(story)}
       <div class="wrap"><a class="text-link" href="#gallery/${story.room}">回到展廳選故事</a>
-        <p class="kicker">${story.theme} ／ ${story.role}</p><h1 id="view-title" tabindex="-1">${story.title.replace('，','，<br>')}</h1>
+        <p class="kicker">${story.theme} ／ ${story.role}</p><p class="case-project">${projectNames[story.id]}</p><h1 id="view-title" tabindex="-1">${story.title.replace('，','，<br>')}</h1>
         <p class="summary">${story.intro}</p></div><span class="illustration">AI 情境示意</span>
     </section>
     <div class="chapter-index"><div class="wrap" role="navigation" aria-label="故事章節">

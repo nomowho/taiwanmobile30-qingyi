@@ -427,6 +427,14 @@ body:has(.pause[aria-label="播放動畫"]) .edge i:before{animation-play-state:
 .feature>.scene-crop{position:absolute;top:0;right:0;width:min(60%,clamp(560px,45vw,865px));height:100%;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000 27%)}
 .feature:has(.scene-crop) .summary{max-width:min(33em,49vw)}
 .exhibit-label{margin:17px 0 0;width:87%;text-wrap:balance;text-align:center;color:#fffaf4;font-size:clamp(12.6px,1.05vw,16.8px);font-weight:650;letter-spacing:.02em;line-height:1.65;text-shadow:0 1px 3px #090600,0 1px 13px #000,0 0 24px #000}
+.exhibit-caption{width:94%;margin-top:14px;text-align:center;min-width:0}
+.exhibit-caption .exhibit-label{width:100%;margin:6px 0 0}
+.case-project{font-size:clamp(12px,1vw,15px);line-height:1.45;font-weight:700;letter-spacing:.035em}
+.exhibit-caption .case-project{display:inline-block;max-width:100%;color:#ffe5c9;background:#1b130ee0;padding:3px 7px;text-wrap:balance;text-shadow:0 1px 3px #000}
+.caption-title{min-width:0}
+.caption-title .case-project{font-size:14px;color:#b74914;margin-bottom:6px}
+.feature .case-project{font-size:clamp(15px,1.5vw,22px);color:#ffc995;margin:12px 0 0}
+.feature .case-project+h1{margin-top:8px}
 .museum .scene{opacity:.37}
 .exhibit:hover,.exhibit:focus-visible{transform:translateY(-7px)}
 .exhibit:hover .exhibit-label,.exhibit:focus-visible .exhibit-label{color:#ffddaa}
@@ -452,6 +460,8 @@ body:has(.pause[aria-label="播放動畫"]) .edge i:before{animation-play-state:
  .exhibit,.exhibit:nth-child(2){flex:0 0 48%;margin:0;scroll-snap-align:start}
  .exhibit-art{width:100%;height:154px}
  .exhibit-label{font-size:14.7px;width:100%;margin-top:14px;text-align:left}
+ .exhibit-caption{width:100%;text-align:left;margin-top:10px}
+ .exhibit-caption .case-project{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.exhibit{transition:none}.exhibit:hover,.exhibit:focus-visible{transform:none}}
 .scene[data-view=lanyard]{container-type:size;overflow:hidden}

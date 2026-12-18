@@ -506,6 +506,26 @@ const companionSources={
    ['台灣大｜MyVideo 播出與共同主辦','https://corp.taiwanmobile.com/press-release/news/press_20230222_060139.html']
  ]
 };
+const projectNames={
+ community:'種福電公益計畫',
+ 'community-relief':'5180 即時捐',
+ 'community-charityguard':'反詐戰警企業版公益方案',
+ government:'5G 智慧消防',
+ 'government-satellite':'OneWeb 衛星行動車',
+ 'government-fraudalliance':'反詐情資共享聯盟',
+ customer:'反詐戰警',
+ 'customer-watch':'myAngel 御守錶',
+ 'customer-earthquake':'0403 花蓮震災關懷專案',
+ business:'供應鏈綠電團購',
+ 'business-chicken':'OP 開店包・行動市話',
+ 'business-reservation':'AI 語音預約服務',
+ startup:'魔競娛樂・MEPay 魔儲',
+ 'startup-parking':'USPACE 策略投資',
+ 'startup-appworks':'AppWorks 戰略結盟',
+ employee:'5G 門市智慧顧問',
+ 'employee-volunteers':'花蓮愛心志工銀髮宴',
+ 'employee-coding':'Coding Fun 偏鄉玩程式'
+};
 const exhibits=stories.flatMap(base=>[
  {...base,room:base.id},
  ...companionStories.map((item,tile)=>({item,tile})).filter(x=>x.item[0]===base.id).map(({item,tile})=>{
