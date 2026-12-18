@@ -124,20 +124,22 @@ function carvedFrame(id){
  return `<svg class="walnut" viewBox="0 0 300 390" preserveAspectRatio="none" aria-hidden="true">
  <defs>
  <linearGradient id="stain-${id}" x2="0" y2="1">
- ${['#361907','#c58b52','#84522b','#492411','#9e6033','#603118','#321509','#b98346','#ffdb8b','#422211'].map((c,i)=>`<stop offset="${[0,6,13,21,43,62,75,83,90,100][i]}%" stop-color="${c}"/>`).join('')}</linearGradient>
+ ${['#2c1c14','#78513a','#65422e','#412a1d','#704a32','#533521','#2b1b12','#65442f','#8b6245','#38251a'].map((c,i)=>`<stop offset="${[0,6,13,21,43,62,75,83,90,100][i]}%" stop-color="${c}"/>`).join('')}</linearGradient>
  <pattern id="grain-${id}" width="112" height="24" patternUnits="userSpaceOnUse">
- <g stroke="#2b0d04" stroke-width="1" opacity=".55" fill="none">
- <path d="M0 6Q30 3 56 6T112 6M0 11C28 12 38 5 72 10Q98 15 112 11M0 15Q38 13 56 15T112 15M0 19Q68 17 112 19"/><ellipse cx="45" cy="11" rx="15" ry="1.7"/></g></pattern>
+ <g stroke="#2d1b12" stroke-width=".85" opacity=".52" fill="none">
+ <path d="M0 3Q33 1 58 4T112 3M0 6Q30 3 56 6T112 6M0 11C28 12 38 5 72 10Q98 15 112 11M0 15Q38 13 56 15T112 15M0 19Q68 17 112 19M0 22Q38 20 70 22T112 22"/><ellipse cx="45" cy="11" rx="15" ry="1.7"/>
+ </g><path d="M0 8C32 6 42 11 65 8S92 5 112 8M0 17Q36 15 60 17T112 17" stroke="#a07855" opacity=".24" stroke-width=".7" fill="none"/></pattern>
  <g id="leaf-${id}" fill="none" stroke-linecap="round">
- <path d="M8 8Q20 17 49 10T94 12M14 12Q35 4 31 12T22 11M35 13Q53 22 63 11T73 12M17 6Q48 18 54 5" stroke="#2f1508" stroke-width="4"/>
- <path d="M8 7Q20 16 49 9T94 11M14 11Q35 3 31 11T22 10M35 12Q53 21 63 10T73 11M17 5Q48 17 54 4" stroke="#edbd70" stroke-width="2"/>
+ <path d="M8 8Q20 17 49 10T94 12M14 12Q35 4 31 12T22 11M35 13Q53 22 63 11T73 12M17 6Q48 18 54 5" stroke="#2e1b12" stroke-width="4"/>
+ <path d="M8 7Q20 16 49 9T94 11M14 11Q35 3 31 11T22 10M35 12Q53 21 63 10T73 11M17 5Q48 17 54 4" stroke="#956a49" stroke-width="2"/>
  </g></defs>
  ${rails.map(([x,y,angle,w])=>`<g transform="translate(${x} ${y}) rotate(${angle})">
  <path d="M0 0H${w}l-24 24H24Z" fill="url(#stain-${id})"/><path d="M0 0H${w}l-24 24H24Z" fill="url(#grain-${id})"/>
  <use href="#leaf-${id}"/><use href="#leaf-${id}" transform="translate(${w} 0) scale(-1 1)"/>
- <path d="M85 11H${w-85}" stroke="#edc785" stroke-width="3.2" stroke-dasharray="2 5" stroke-linecap="round"/>
+ <path d="M85 12H${w-85}" stroke="#302017" stroke-width="3.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+ <path d="M85 11H${w-85}" stroke="#946748" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round"/>
  </g>`).join('')}
- ${rails.map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a}) translate(12 12)"><circle r="8.5" fill="#4b2613" stroke="#d19355"/><path fill="#eabd72" d="M0-9Q2-2 9 0Q2 2 0 9Q-2 2-9 0Q-2-2 0-9"/></g>`).join('')}
+ ${rails.map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a}) translate(12 12)"><circle r="8.5" fill="#423025" stroke="#896047"/><path fill="#825b40" stroke="#352218" stroke-width=".7" d="M0-9Q2-2 9 0Q2 2 0 9Q-2 2-9 0Q-2-2 0-9"/></g>`).join('')}
  </svg>`;
 }
 function museumWall(){
