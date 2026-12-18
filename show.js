@@ -1,0 +1,448 @@
+const main = document.querySelector('#main');
+const nav = document.querySelector('#nav');
+const toggle = document.querySelector('.nav-toggle');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const chapters = ['破局之前','並肩之時','未完待續'];
+const steps = ['邀請函','迎賓','識別牌','入場'];
+let stage = 0;
+let selected = stories[0];
+let sound = false;
+let soundContext;
+
+let lastRoute;
+
+function closeNav(){
+  nav.classList.remove('open');
+  toggle.setAttribute('aria-expanded','false');
+}
+toggle.addEventListener('click',()=>{
+  const open = nav.classList.toggle('open');
+  toggle.setAttribute('aria-expanded',String(open));
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && nav.classList.contains('open')){
+    closeNav();
+    toggle.focus();
+  }
+});
+
+function image(key, alt='', lazy=false){
+  return `<img src="${art[key]}" alt="${alt}" ${lazy ? 'loading="lazy"' : ''}>`;
+}
+function button(label, action, extra=''){
+  return `<button class="button ${extra}" type="button" data-action="${action}">${label}</button>`;
+}
+function arrow(){return '<span aria-hidden="true">↗</span>';}
+function pass(story){
+  return `<div class="pass"><p class="kicker">30 週年特展識別牌</p><em>VIP</em><strong>${story.role}</strong><p>${story.badge}</p></div>`;
+}
+function progress(){
+  return `<div class="entry-path"><ol aria-label="入場步驟">${steps.map((step,i)=>
+    `<li ${stage===i ? 'aria-current="step"' : ''}>${step}</li>`).join('')}</ol>
+    <button type="button" data-action="sound" aria-pressed="${sound}">${sound ? '音效已開啟' : '開啟音效'}</button></div>`;
+}
+function launch(){
+  return `<section class="launch hero" aria-labelledby="entry-title">
+  <div class="wrap">
+   <div class="launch-text">
+    <p class="edition">台灣大哥大 30 週年數位特展</p>
+    <h1 id="entry-title" tabindex="-1">情義有<em>你</em><span>・力</span></h1>
+    <h2>大哥 30，因你而力</h2>
+    <p class="lead">從山上的一張訂單，到火場裡的兩分鐘。<br>三十年來，你和台灣大一起做到了什麼？</p>
+   </div>
+   <div class="orb"><canvas id="art" aria-label="彩色摺面環繞的立體數字 30"></canvas></div>
+  </div>
+  <div class="edge"><a href="#invitation"><i></i> 往下探索</a><strong>1997 <em></em> 2027</strong><button class="pause" data-action="pause" aria-label="暫停動畫">Ⅱ</button></div></section>`;
+}
+function entrance(){
+  const scenes = ['arrival','host','lanyard','doors'];
+  let content;
+  if(stage===0){
+    content=`<p class="kicker">1997 — 2027　特展邀請函</p><h2 class="invitation-heading" id="invitation-title" tabindex="-1">親愛的夥伴</h2>
+    <p class="hero-lead">你想讓遠方的客人也能下單，想在濃煙裡找到隊友，想替家人多留一份安心。<br><br>這些年，你出的每一道難題，都讓我們多學會一件事。這場展覽，想邀你一起回來看看。</p>
+    <div class="actions">${button('接受邀請 '+arrow(),'welcome')}<a class="text-link" href="#home">回首頁</a></div>`;
+  } else if(stage===1){
+    content = `<p class="kicker">情義有你・力</p>
+      <h2 id="invitation-title" tabindex="-1">這座展廳為你而開</h2>
+      <p class="hero-lead">選擇你的身分，領取專屬 VIP 識別牌。</p>
+      <div class="role-list" aria-label="選擇身分">${stories.map(story=>
+        `<button type="button" data-action="choose" data-story="${story.id}">${story.role} <span aria-hidden="true">↗</span></button>`).join('')}</div>
+      <div class="actions"><button class="text-link" type="button" data-action="reset">← 回邀請函</button></div>`;
+  } else if(stage===2){
+    content = `<p class="kicker">情義有你・力</p>
+      <h2 id="invitation-title" tabindex="-1">你的 VIP 識別牌</h2>
+      ${pass(selected)}
+      <div class="actions">${button('推開展廳大門 '+arrow(),'doors')}<button class="text-link" type="button" data-action="welcome">重選身分</button></div>`;
+  } else {
+    content = `<p class="kicker">${selected.role}｜${selected.theme}</p>
+      <h2 id="invitation-title" tabindex="-1">大哥 30，因你而力</h2>
+      <p class="hero-lead">${selected.badge}<br>繼續 Open Possible，為你能所不能。</p>
+      <div class="actions"><a class="button" href="#story/${selected.id}">走進你的夥伴故事 ${arrow()}</a></div>`;
+  }
+  return `<section class="hero entry-book" id="invitation" tabindex="-1" aria-labelledby="invitation-title">
+      <div class="scene" data-view="${scenes[stage]}">${image(scenes[stage])}</div>${stage===3 ? '<div class="door-panes" aria-hidden="true"></div>' : ''}
+      <div class="wrap"><div class="hero-copy">${content}</div></div>${progress()}</section>`;
+}
+function focusStory(s){
+ return `<a href="#story/${s.id}" class="storypic">${image(s.image,s.alt)}<small class="illustration">AI 情境示意</small><span>${s.person} <b>↗</b></span></a>
+ <div class="caption"><h3><a href="#story/${s.id}">${s.title}</a></h3><a class="jump" href="#story/${s.id}">閱讀故事 ↗</a></div>`;
+}
+function timeline(){
+ return `<section id="history" tabindex="-1" aria-labelledby="histitle"><div class="wrap">
+ <p class="chapterlabel">02　／　1997 — 2026</p><h2 class="display" id="histitle">30 年影響力事件地圖</h2>
+ <p class="sub">從做生意、做公益、緊急救援，到永續、文化與運動。選一個議題，沿著三個十年，看台灣大和夥伴一起做過哪些事。</p>
+ <div class="ruler"><div class="filters" role="group" aria-label="依議題篩選">${topics.map((topic,i)=>`<button data-action="topic" data-i="${i}" aria-pressed="${i===topicIndex}">${topic}</button>`).join('')}</div>
+ <div class="decades" role="group" aria-label="跳至年代">${dates.map((date,i)=>`<button data-action="decade" data-i="${i}">${date}</button>`).join('')}</div></div>
+ <div class="track"><div class="clock"><span id="year"></span><div id="meter"></div><small id="position"></small>
+ <div class="stepper"><button aria-label="上一件事" data-action="previous">↑</button><button aria-label="下一件事" data-action="next">↓</button></div></div>
+ <div class="dates">${rows()}</div></div></div></section>`;
+}
+function rows(){
+ return records.filter(r=>!topicIndex||r[1]===topicIndex).map(([y,t,who,title,copy,skill,ref])=>`<article data-year="${y}" data-d="${Math.floor((y-1997)/10)}"><span>${y}　／　${topics[t]}</span><h4>${who}</h4><h3>${title}</h3><p>${copy}</p>
+ <div class="attrs"><b>${skill}</b><a target="_blank" rel="noopener" href="${refs[ref]}">資料來源 ↗</a>${ref===8?`<a target="_blank" rel="noopener" href="${stories[1].more[1]}">應用紀錄 ↗</a>`:""}</div>
+ ${[2,5,8].includes(ref)?`<figure>${image(({2:'shop',5:'sun',8:'drill'})[ref],'',true)}<figcaption>${({2:'鹿港黃氏炸雞',5:'太陽光電案場示意',8:'高雄消防搜救演練'})[ref]}</figcaption></figure>`:""}${ref===5||ref===8?`<a href="#story/${ref===5?"community":"government"}" class="jump readcase">延伸閱讀　${ref===5?"伯立歐家園":"高雄消防局"}的故事 ↗</a>`:""}</article>`).join('');
+}
+function partnersPage(){
+  return `<section class="index" id="partners" tabindex="-1" aria-labelledby="partners-title">
+    <div class="wrap"><p class="chapterlabel">01　／　有情・有義</p><div class="section-head">
+    <h1 id="partners-title" class="display" tabindex="-1">六個夥伴，六道難題</h1><p>選一位夥伴，看看他們怎麼和台灣大一起解題。</p></div>
+    <div class="chooser"><div class="names">${stories.map((s,i)=>`<button data-action="pick" data-i="${i}" aria-pressed="${i===choice}"><span>0${i+1}</span>${s.role}<small>${s.theme}</small><b>→</b></button>`).join('')}</div>
+    <div class="picked" aria-live="polite">${focusStory(stories[choice])}</div></div></div></section>`;
+}
+function portraits(preview=false){
+  return `<div class="portraits${preview?' duo-preview':''}">
+    <figure>${image('chair','蔡明忠肖像',preview)}<figcaption><span>2003</span>蔡明忠</figcaption></figure>
+    <figure>${image('president','林之晨肖像',preview)}<figcaption><span>2027</span>林之晨（擬訪）</figcaption></figure>
+  </div>`;
+}
+function home(){
+  return `${launch()}${entrance()}${timeline()}
+    <section id="dialog" tabindex="-1" class="interlude">${image('wave','',true)}<div class="wrap">
+    <p class="kicker">03　／　2003 × 2027</p><h2 class="display">雙領袖跨時空對談</h2>
+    ${portraits(true)}
+    <p>2003 年，《遠見》以〈蔡明忠要當台灣真正的大哥大〉為題刊出封面專訪。二十四年後，我們想問林之晨，今天的「大哥大」該為誰解決什麼問題？</p><a class="button secondary" href="#interview">走進對談 ${arrow()}</a>
+    </div></section><div class="signoff">繼續 Open Possible，為你能所不能</div>`;
+}
+function storyPage(story){
+  const next = stories[(stories.indexOf(story)+1)%stories.length];
+  return `<section class="feature" data-story-id="${story.id}">
+      ${image(story.image,story.alt)}
+      <div class="wrap"><a class="text-link" href="#invitation">回到展廳入口</a>
+        <p class="kicker">${story.theme} ／ ${story.role}</p><h1 id="view-title" tabindex="-1">${story.title.replace('，','，<br>')}</h1>
+        <p class="summary">${story.intro}</p></div><span class="illustration">AI 情境示意</span>
+    </section>
+    <div class="chapter-index"><div class="wrap" role="navigation" aria-label="故事章節">
+      ${chapters.map((c,i)=>`<button type="button" data-action="chapter" data-chapter="${i}">${i+1}　${c}</button>`).join('')}
+      <button type="button" data-action="chapter" data-chapter="events">三十而立</button>
+    </div></div>
+    <div class="chapters">${story.chapters.map(([heading,copy,follow],i)=>`<section class="chapter" id="chapter-${i}" tabindex="-1">
+      <span class="chapter-num" aria-hidden="true">0${i+1}</span><div class="chapter-inner">
+      <p class="kicker">${chapters[i]}</p><h2>${heading.replace('，','，<wbr>')}</h2><p class="body">${copy}</p><p class="body">${follow}</p>
+      ${i===1 && story.photo ? `<figure>${image(story.photo,story.caption,true)}<figcaption>${story.caption}</figcaption></figure>` : ''}</div></section>`).join('')}</div>
+    <section class="events" id="chapter-events" tabindex="-1"><div class="wrap">
+      <p class="kicker">三十而立　／　${story.person}</p><h2 class="display">${story.stat} <small>${story.unit}</small></h2><div class="event-list">
+      ${story.events.map(([marker,title,desc])=>`<div class="event">${/^\d{4}$/.test(marker) ? `<time datetime="${marker}">${marker}</time>` : `<span class="topic">${marker}</span>`}<h3>${title}</h3><p>${desc}</p></div>`).join('')}
+      </div><div class="references"><a target="_blank" rel="noopener" href="${story.url}">${story.source} ↗</a>${story.more?`<a target="_blank" rel="noopener" href="${story.more[1]}">${story.more[0]} ↗</a>`:""}<a href="#history">30 年影響力事件地圖 →</a></div></div></section>
+    <section class="share-panel">${image('share','',true)}<div class="wrap">
+      <p class="kicker">你的 VIP 識別牌</p><h2 class="display">下一個不可能，換你出題</h2>
+      ${pass(story)}
+      <label class="question" for="wish">你想和台灣大一起做到什麼？</label>
+      <div class="prompt"><input id="wish" maxlength="36" placeholder="寫下你的下一道難題（選填）" autocomplete="off"><small id="limit">0 / 36</small></div>
+      <p class="hint">文字會印在識別牌上，只在這台裝置處理。</p>
+      <div class="actions">${button('下載識別牌 ↓','download')}
+      <button class="button secondary" type="button" data-action="share" hidden>分享識別牌 ${arrow()}</button></div>
+      <p class="status" role="status"></p></div></section>
+    <div class="story-more"><div class="wrap"><a class="text-link" href="#story/${next.id}">下一則｜${next.role} ${arrow()}</a><a class="text-link" href="#interview">雙領袖跨時空對談 ${arrow()}</a>
+    <a class="button more-stories" href="#partners/${story.id}"><strong lang="en">MORE</strong>全部夥伴故事</a></div></div>`;
+}
+function interviewPage(){
+  return `<section class="interview-hero">${image('wave')}
+    <div class="interview-title"><p class="kicker">2003 × 2027｜雙領袖跨時空對談</p>
+    <h1 id="view-title" tabindex="-1">變局中的兩次選擇</h1><p>重讀蔡明忠的封面專訪，向林之晨提出三道新問題。</p></div>
+    ${portraits()}
+    </section>
+    <div class="conversation"><div class="wrap">
+      <p class="kicker">跨越二十四年的提問</p><h2 class="display">身處變局，如何看待跨界的風險？</h2>
+      <div class="dialogue-grid">
+        <section><p class="kicker">2003｜《遠見》第 206 期</p><h3>蔡明忠要當台灣真正的大哥大</h3>
+          <p>市場競爭激烈，補貼戰尚未止息。蔡明忠接手台灣大哥大時，面對的是如何調整經營方向、守住公司治理與對用戶的承諾。</p>
+          <figure>${image('cover','2003 年 8 月《遠見》封面，蔡明忠要當台灣真正的大哥大',true)}</figure>
+          <a href="https://www.gvm.com.tw/article/8769" target="_blank" rel="noopener noreferrer">閱讀 2003 年《遠見》專訪 ↗</a>
+        </section>
+        <section><p class="kicker">2027｜林之晨擬訪題綱</p><h3>從電信跨入 AI 與永續</h3>
+          <p>01　如果從第一線工作出發，哪些問題適合先用 AI 解決？</p><p>02　企業和新創一起做場域實驗，該用什麼指標判斷成果？</p>
+          <p>03　當投入同時涵蓋網路、算力與永續，如何讓合作夥伴分享成果，並把一次專案變成可以持續的合作？</p>
+        </section>
+      </div>
+      <a class="button secondary" href="#invitation">回到展廳入口</a>
+    </div></div>`;
+}
+
+let topicIndex=0,choice=0,active=0,paused=reduced.matches,dispose=()=>{},observer;
+const $=s=>document.querySelector(s);
+const all=s=>Array.from(document.querySelectorAll(s));
+const behavior=()=>reduced.matches?'instant':'smooth';
+const root=r=>['home','invitation','history','dialog'].includes(r);
+function mark(which){
+ for(const a of all('[data-nav]')) a.toggleAttribute('aria-current',a.dataset.nav===which);
+}
+function line(){return ($('.mast').offsetHeight+($('.ruler')?.offsetHeight||0)+18)}
+function setClockOffset(){
+ const clock=$('.clock');
+ if(clock)clock.style.setProperty('--clock-offset',line()+'px');
+}
+function update(){
+ const bar=$('.ruler');
+ if(!bar){
+   const list=all('.chapter,.events');
+   if(list.length) {
+    const body=$('.chapters'),rect=body.getBoundingClientRect();
+    body.style.setProperty('--trail',Math.min(100,Math.max(0,(innerHeight*.55-rect.top)/rect.height*100))+'%');
+    const id=list.filter(c=>c.getBoundingClientRect().top<innerHeight*.55).pop()?.id||'chapter-0';
+    all('[data-chapter]').forEach(b=>b.toggleAttribute('aria-current','chapter-'+b.dataset.chapter===id));
+   }
+   return;
+ }
+ const arr=all('.dates article'), offset=line(),track=$('.track').getBoundingClientRect();
+ const h=$('#history').getBoundingClientRect().top, p=$('#invitation').getBoundingClientRect().top;
+ mark($('#dialog').getBoundingClientRect().top<innerHeight*.55?'interview':h<innerHeight*.42?'history':p<innerHeight*.42?'invitation':'home');
+ const cur=Math.max(0,arr.filter(x=>x.getBoundingClientRect().top<offset+Math.min(155,innerHeight*.19)).length-1);
+ if(cur!==active||!arr[cur].classList.contains('on')){
+   active=cur;const row=arr[cur];
+   arr.forEach((a,i)=>a.classList.toggle('on',i===cur));
+   $('#year').innerHTML=`<strong>${row.dataset.year}</strong>`;
+   $('#meter').style.setProperty('--end',(100*(cur+1)/arr.length)+'%');
+   $('#position').textContent=`${String(cur+1).padStart(2,'0')}  /  ${String(arr.length).padStart(2,'0')}`;
+   $('[data-action=previous]').disabled=!cur;
+   $('[data-action=next]').disabled=cur===arr.length-1;
+   all('.decades button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.i===row.dataset.d));
+ }
+}
+function jumpToRow(row){
+ if(!row)return;
+ scrollTo({top:scrollY+row.getBoundingClientRect().top-line(),behavior:behavior()});
+}
+function setup(){
+ dispose();
+ dispose=$('#art')?orbital($('#art')):()=>{};
+ const btn=$('.pause');
+ if(btn){btn.textContent=paused?'▶':'Ⅱ';btn.setAttribute('aria-label',paused?'播放動畫':'暫停動畫')}
+ observer?.disconnect();
+ observer=new IntersectionObserver(items=>items.forEach(item=>{if(item.isIntersecting){item.target.classList.add('seen');observer.unobserve(item.target)}}),{threshold:.07});
+ all('.chooser,.chapter-inner,.section-head,.dialogue-grid,.duo-preview,.event').forEach(el=>{el.classList.add('reveal');observer.observe(el)});
+ setClockOffset();
+ update()
+}
+let waiting=false;
+function schedule(){
+ if(waiting)return;waiting=true;requestAnimationFrame(()=>{waiting=false;update()})
+}
+window.addEventListener('scroll',schedule,{passive:true});
+window.addEventListener('resize',()=>{setClockOffset();schedule()});
+reduced.addEventListener('change',()=>{paused=reduced.matches;setup()});
+function showRoute(moveFocus=true){
+ let route=location.hash.slice(1)||'home';
+ const story=stories.find(s=>route==='story/'+s.id);
+ const partner=stories.find(s=>route==='partners/'+s.id);
+ if(route==='partners')route='invitation';
+ if(!story&&!partner&&!root(route)&&route!=='interview')route='home';
+ closeNav();
+ if(partner)choice=stories.indexOf(partner);
+ if(!(root(lastRoute)&&root(route))){
+   if(root(route))stage=0;
+   main.innerHTML=story?storyPage(story):partner?partnersPage():route==='interview'?interviewPage():home();
+   const share=$('[data-action=share]');
+   if(share&&navigator.share&&navigator.canShare)share.hidden=false;
+   setup();
+ }
+ lastRoute=route;
+ mark(story||partner?'invitation':route);
+ document.title=(story?story.role+'｜':partner?'全部夥伴故事｜':route==='interview'?'跨時空對談｜':'')+'情義有你・力｜台灣大哥大 30 週年特展';
+ const target=['invitation','history','dialog'].includes(route)?$('#'+route):null;
+ if(target)target.scrollIntoView({behavior:moveFocus&&scrollY<innerHeight*2?behavior():'instant'});
+ else window.scrollTo({top:0,behavior:'instant'});
+ if(moveFocus)(target||$('#view-title,#entry-title,#partners-title'))?.focus({preventScroll:true});
+ schedule();
+}
+function replaceEntrance(nextStage){
+ stage=nextStage;
+ $('#invitation').outerHTML=entrance();
+ $('#invitation').scrollIntoView({behavior:'instant'});
+ $('#invitation-title').focus({preventScroll:true});
+ schedule();
+}
+function playFootsteps(){
+  if(!soundContext || !sound) return;
+  soundContext.resume().catch(()=>{});
+  const duration=.17;
+  for(let i=0;i<4;i++){
+    const buffer=soundContext.createBuffer(1,Math.floor(soundContext.sampleRate*duration),soundContext.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let j=0;j<data.length;j++) data[j]=(Math.random()*2-1)*Math.exp(-j/data.length*7);
+    const source=soundContext.createBufferSource();
+    source.buffer=buffer;
+    const filter=soundContext.createBiquadFilter();
+    filter.type='lowpass';
+    filter.frequency.value=240+i*22;
+    const gain=soundContext.createGain();
+    gain.gain.value=.38;
+    source.connect(filter).connect(gain).connect(soundContext.destination);
+    source.start(soundContext.currentTime+i*.25);
+  }
+}
+
+function loadArt(key){
+  return new Promise((resolve,reject)=>{
+    const im=new Image();
+    im.onload=()=>resolve(im);
+    im.onerror=reject;
+    im.src=art[key];
+  });
+}
+function wrappedText(ctx,text,x,y,maxWidth,lineHeight){
+  let line='';
+  for(const char of text){
+    if(line && ctx.measureText(line+char).width>maxWidth){
+      ctx.fillText(line,x,y);
+      line='';
+      y+=lineHeight;
+    }
+    line+=char;
+  }
+  if(line) ctx.fillText(line,x,y);
+}
+async function makeBadge(story){
+  const canvas=document.createElement('canvas');
+  canvas.width=1080; canvas.height=1350;
+  const ctx=canvas.getContext('2d');
+  const [background,brand]=await Promise.all([loadArt('wave'),loadArt('brand')]);
+  ctx.fillStyle='#17110d';
+  ctx.fillRect(0,0,1080,1350);
+  const w=1350*background.width/background.height;
+  ctx.drawImage(background,(1080-w)/2,0,w,1350);
+  const tone=ctx.createLinearGradient(0,0,0,1350);
+  tone.addColorStop(0,'#17110ddb');
+  tone.addColorStop(.55,'#17110de0');
+  tone.addColorStop(1,'#17110d7a');
+  ctx.fillStyle=tone;
+  ctx.fillRect(0,0,1080,1350);
+  ctx.strokeStyle='#e6af79';ctx.lineWidth=2;
+  ctx.strokeRect(53,53,974,1244);
+  ctx.drawImage(brand,103,102,285,285*brand.height/brand.width);
+  ctx.fillStyle='#ffbf82';
+  ctx.font='700 34px Microsoft JhengHei,sans-serif';
+  ctx.fillText('情義有你・力｜30 週年特展',103,258);
+  ctx.font='italic 184px Georgia,serif';
+  ctx.fillText('VIP',95,492);
+  ctx.fillStyle='#fff1df';
+  ctx.font='700 79px Microsoft JhengHei,sans-serif';
+  ctx.fillText(story.role,103,610);
+  ctx.font='44px Microsoft JhengHei,sans-serif';
+  wrappedText(ctx,story.badge,104,756,815,65);
+  ctx.fillStyle='#ffe2bd';
+  ctx.font='700 36px Microsoft JhengHei,sans-serif';
+  const wish=$('#wish')?.value.trim();
+  if(wish){
+    ctx.fillText('我想和台灣大一起做到',103,975);
+    ctx.fillStyle='#fff8ee';ctx.font='700 44px Microsoft JhengHei,sans-serif';
+    wrappedText(ctx,wish,103,1060,840,65)
+  }else ctx.fillText('下一個不可能，換你出題',103,1210);
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error('Canvas export failed')),'image/png'));
+}
+async function exportBadge(share, control){
+  const story = stories.find(item=>location.hash===`#story/${item.id}`);
+  const status = main.querySelector('.status');
+  if(!story || !status) return;
+  control.disabled=true;
+  status.textContent='正在製作識別牌…';
+  try {
+    const blob=await makeBadge(story);
+    const name=`台灣大哥大30週年_VIP識別牌_${story.role.replace('／','-')}.png`;
+    const file=new File([blob],name,{type:'image/png'});
+    if(share && navigator.canShare?.({files:[file]})){
+      await navigator.share({title:'情義有你・力｜VIP 識別牌',text:'下一個不可能，換你出題',files:[file]});
+      status.textContent='已開啟分享。';
+    } else {
+      const url=URL.createObjectURL(blob);
+      const anchor=document.createElement('a');
+      anchor.href=url; anchor.download=name;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      status.textContent='識別牌已下載。';
+    }
+  } catch(error) {
+    status.textContent=error.name==='AbortError' ? '' : '目前無法匯出，請再試一次或選擇下載。';
+  } finally {
+    control.disabled=false;
+  }
+}
+
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(link){
+    const target=link.getAttribute('href');
+    if(target==='#main'){
+      event.preventDefault();
+      main.focus();
+    } else if(target===location.hash || (target==='#home' && location.hash==='')){
+      event.preventDefault();
+      
+      showRoute();
+    }
+    return;
+  }
+  const control=event.target.closest('[data-action]');
+  if(!control) return;
+  switch(control.dataset.action){
+    case 'pause': paused=!paused;setup();break;
+    case 'pick':
+      choice=+control.dataset.i;
+      lastRoute='partners/'+stories[choice].id;
+      history.replaceState(null,'','#'+lastRoute);
+      all('.names button').forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
+      $('.picked').innerHTML=focusStory(stories[choice]);break;
+    case 'topic':
+      topicIndex=+control.dataset.i;
+      all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
+      $('.dates').innerHTML=rows();update();jumpToRow($('.dates article'));break;
+    case 'decade':jumpToRow($('.dates article[data-d="'+control.dataset.i+'"]'));break;
+    case 'previous':case 'next':jumpToRow(all('.dates article')[active+(control.dataset.action==='next'?1:-1)]);break;
+    case 'welcome': playFootsteps(); replaceEntrance(1); break;
+    case 'reset': replaceEntrance(0); break;
+    case 'choose': selected=stories.find(s=>s.id===control.dataset.story); replaceEntrance(2); break;
+    case 'doors': playFootsteps(); replaceEntrance(3); break;
+    case 'chapter': {
+      const section=document.getElementById('chapter-'+control.dataset.chapter);
+      section.focus({preventScroll:true});
+      section.scrollIntoView({behavior:behavior()});
+      break;
+    }
+    case 'sound': {
+      if(!soundContext){
+        if(typeof AudioContext!=='function'){
+          control.textContent='音效不適用';
+          control.disabled=true;
+          break;
+        }
+        soundContext=new AudioContext();
+      }
+      sound=!sound;
+      if(sound) playFootsteps();
+      else soundContext.suspend().catch(()=>{});
+      control.textContent=sound?'音效已開啟':'開啟音效';
+      control.setAttribute('aria-pressed',String(sound));
+      break;
+    }
+    case 'download': exportBadge(false,control); break;
+    case 'share': exportBadge(true,control); break;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='wish')$('#limit').textContent=e.target.value.length+' / 36'});
+window.addEventListener('hashchange',()=>showRoute());
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+showRoute(false);
+
+
+
