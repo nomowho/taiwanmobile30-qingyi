@@ -76,12 +76,31 @@ function entrance(){
   } else {
     content = `<p class="kicker">${selected.role}｜${selected.theme}</p>
       <h2 id="invitation-title" tabindex="-1">大哥 30，因你而力</h2>
-      <p class="hero-lead">${selected.badge}<br>繼續 Open Possible，為你能所不能。</p>
-      <div class="actions"><a class="button" href="#story/${selected.id}">走進你的夥伴故事 ${arrow()}</a></div>`;
+      <p class="hero-lead">${selected.badge}<br>三幅故事，三個與你有關的現場。選一幅，走近看看。</p>
+      <button class="text-link change-gallery" data-action="welcome" type="button">更換觀展身分</button>`;
   }
-  return `<section class="hero entry-book" id="invitation" tabindex="-1" aria-labelledby="invitation-title">
+  return `<section class="hero entry-book${stage===3?' museum':''}" id="invitation" tabindex="-1" aria-labelledby="invitation-title">
       <div class="scene" data-view="${scenes[stage]}">${image(scenes[stage])}</div>${stage===3 ? '<div class="door-panes" aria-hidden="true"></div>' : ''}
-      <div class="wrap"><div class="hero-copy">${content}</div></div>${progress()}</section>`;
+      <div class="wrap"><div class="hero-copy">${content}</div>${stage===3?museumWall():''}</div>${progress()}</section>`;
+}
+function museumWall(){
+  const related={
+    community:['community','business','customer'],
+    government:['government','customer','community'],
+    customer:['customer','government','employee'],
+    business:['business','startup','community'],
+    startup:['startup','business','employee'],
+    employee:['employee','customer','startup']
+  };
+  return `<div class="museum-collection"><p class="museum-guide">選一幅故事開始觀展<span>左右滑動，探索三幅故事</span></p><nav class="museum-wall" aria-label="選擇展廳故事">
+    ${related[selected.id].map((id,i)=>{
+      const s=stories.find(s=>s.id===id);
+      return `<a class="exhibit" href="#story/${s.id}">
+        <div class="exhibit-art">${image(s.image,s.alt)}<span class="art-note">AI 情境示意</span></div>
+        <div class="exhibit-label"><span class="exhibit-theme">${s.role}</span><h3>${s.title}</h3><p>${s.person}</p><span class="exhibit-open">觀看故事</span></div>
+      </a>`;
+    }).join('')}
+  </nav></div>`;
 }
 function focusStory(s){
  return `<a href="#story/${s.id}" class="storypic">${image(s.image,s.alt)}<small class="illustration">AI 情境示意</small><span>${s.person} <b>↗</b></span></a>
@@ -127,7 +146,7 @@ function storyPage(story){
   const next = stories[(stories.indexOf(story)+1)%stories.length];
   return `<section class="feature" data-story-id="${story.id}">
       ${image(story.image,story.alt)}
-      <div class="wrap"><a class="text-link" href="#invitation">回到展廳入口</a>
+      <div class="wrap"><a class="text-link" href="#gallery/${selected.id}">回到展廳選故事</a>
         <p class="kicker">${story.theme} ／ ${story.role}</p><h1 id="view-title" tabindex="-1">${story.title.replace('，','，<br>')}</h1>
         <p class="summary">${story.intro}</p></div><span class="illustration">AI 情境示意</span>
     </section>
@@ -242,14 +261,16 @@ window.addEventListener('resize',()=>{setClockOffset();schedule()});
 reduced.addEventListener('change',()=>{paused=reduced.matches;setup()});
 function showRoute(moveFocus=true){
  let route=location.hash.slice(1)||'home';
+ const gallery=stories.find(s=>route==='gallery/'+s.id);
+ if(gallery){selected=gallery;route='invitation'}
  const story=stories.find(s=>route==='story/'+s.id);
  const partner=stories.find(s=>route==='partners/'+s.id);
  if(route==='partners')route='invitation';
  if(!story&&!partner&&!root(route)&&route!=='interview')route='home';
  closeNav();
  if(partner)choice=stories.indexOf(partner);
- if(!(root(lastRoute)&&root(route))){
-   if(root(route))stage=0;
+ if(gallery||!(root(lastRoute)&&root(route))){
+   if(root(route))stage=gallery?3:0;
    main.innerHTML=story?storyPage(story):partner?partnersPage():route==='interview'?interviewPage():home();
    const share=$('[data-action=share]');
    if(share&&navigator.share&&navigator.canShare)share.hidden=false;
@@ -412,7 +433,11 @@ document.addEventListener('click',event=>{
     case 'welcome': playFootsteps(); replaceEntrance(1); break;
     case 'reset': replaceEntrance(0); break;
     case 'choose': selected=stories.find(s=>s.id===control.dataset.story); replaceEntrance(2); break;
-    case 'doors': playFootsteps(); replaceEntrance(3); break;
+    case 'doors':
+      playFootsteps();
+      if(location.hash==='#gallery/'+selected.id)showRoute();
+      else location.hash='gallery/'+selected.id;
+      break;
     case 'chapter': {
       const section=document.getElementById('chapter-'+control.dataset.chapter);
       section.focus({preventScroll:true});
