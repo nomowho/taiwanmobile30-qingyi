@@ -168,7 +168,7 @@ function timeline(){
 }
 function rows(){
  return records.filter(r=>!topicIndex||r[1]===topicIndex).map(([y,t,who,title,copy,skill,ref])=>`<article data-year="${y}" data-d="${Math.floor((y-1997)/10)}"><span>${y}　／　${topics[t]}</span><h4>${who}</h4><h3>${title}</h3><p>${copy}</p>
- <div class="attrs"><b>${skill}</b><a target="_blank" rel="noopener" href="${refs[ref]}">資料來源 ↗</a>${ref===8?`<a target="_blank" rel="noopener" href="${stories[1].more[1]}">應用紀錄 ↗</a>`:""}</div>
+ <div class="attrs"><b>${skill}</b><a target="_blank" rel="noopener" href="${refs[ref]}">資料來源 ↗</a>${ref===8?`<a target="_blank" rel="noopener" href="${stories[1].more[1]}">應用紀錄 ↗</a>`:ref===6?`<a target="_blank" rel="noopener" href="https://corp.taiwanmobile.com/files/social-responsibility/CSR_0312_2010_small.pdf#page=54">2007－2008 年支援紀錄 ↗</a>`:""}</div>
  ${[2,5,8].includes(ref)?`<figure>${image(({2:'shop',5:'sun',8:'drill'})[ref],'',true)}<figcaption>${({2:'鹿港黃氏炸雞',5:'太陽光電案場示意',8:'高雄消防搜救演練'})[ref]}</figcaption></figure>`:""}${ref===5||ref===8?`<a href="#story/${ref===5?"community":"government"}" class="jump readcase">延伸閱讀　${ref===5?"伯立歐家園":"高雄消防局"}的故事 ↗</a>`:""}</article>`).join('');
 }
 function partnersPage(){
@@ -212,7 +212,7 @@ function storyPage(story){
     <section class="events" id="chapter-events" tabindex="-1"><div class="wrap">
       <p class="kicker">三十而立　／　${story.person}</p><h2 class="display">${story.stat} <small>${story.unit}</small></h2><div class="event-list">
       ${story.events.map(([marker,title,desc])=>`<div class="event">${/^\d{4}$/.test(marker) ? `<time datetime="${marker}">${marker}</time>` : `<span class="topic">${marker}</span>`}<h3>${title}</h3><p>${desc}</p></div>`).join('')}
-      </div><div class="references"><a target="_blank" rel="noopener" href="${story.url}">${story.source} ↗</a>${story.more?`<a target="_blank" rel="noopener" href="${story.more[1]}">${story.more[0]} ↗</a>`:""}<a href="#history">30 年影響力事件地圖 →</a></div></div></section>
+      </div><div class="references"><a target="_blank" rel="noopener" href="${story.url}">${story.source} ↗</a>${story.more?`<a target="_blank" rel="noopener" href="${story.more[1]}">${story.more[0]} ↗</a>`:""}${(story.moreSources||[]).map(([title,url])=>`<a target="_blank" rel="noopener" href="${url}">${title} ↗</a>`).join('')}<a href="#history">30 年影響力事件地圖 →</a></div></div></section>
     <section class="share-panel">${image('share','',true)}<div class="wrap">
       <p class="kicker">你的 VIP 識別牌</p><h2 class="display">下一個不可能，換你出題</h2>
       ${pass(story)}
@@ -312,6 +312,12 @@ window.addEventListener('resize',()=>{setClockOffset();schedule()});
 reduced.addEventListener('change',()=>{paused=reduced.matches;setup()});
 function showRoute(moveFocus=true){
  let route=location.hash.slice(1)||'home';
+ const updatedStories={'community-giving':'community-charityguard','government-ambulance':'government-satellite','government-lake':'government-fraudalliance','customer-artwalk':'customer-earthquake','business-harvest':'business-reservation','startup-studio':'startup-appworks','employee-paper':'employee-volunteers'};
+ const previousId=route.startsWith('story/')?route.slice(6):'';
+ if(updatedStories[previousId]){
+   route='story/'+updatedStories[previousId];
+   history.replaceState(null,'','#'+route);
+ }
  const gallery=stories.find(s=>route==='gallery/'+s.id);
  const badge=stories.find(s=>route==='badge/'+s.id);
  if(badge){selected=badge;route='invitation'}
