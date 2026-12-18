@@ -33,8 +33,40 @@ function button(label, action, extra=''){
   return `<button class="button ${extra}" type="button" data-action="${action}">${label}</button>`;
 }
 function arrow(){return '<span aria-hidden="true">↗</span>';}
+const regalia={
+ community:['#ed5262','#ffb2a9','#57202c','M32 48 10 27C-2 11 21 1 32 16 44 1 66 11 54 27Z M7 39Q18 57 32 57T57 39'],
+ government:['#307bea','#a2d6ff','#0c3464','M32 5 55 14V29Q55 47 32 59 9 47 9 29V14Z M20 30 29 39 45 22'],
+ customer:['#ed9e1d','#ffe1a2','#613707','M5 29 32 6 59 29M12 25V56H52V25M32 48 23 39C16 30 27 25 32 32 37 25 48 30 41 39Z'],
+ business:['#0d9c74','#90f4ca','#073e34','M9 24 15 9H49L55 24M9 24H55Q55 39 40 30 32 39 24 30 9 39 9 24M13 34V55H51V34M24 55V40H37V55'],
+ startup:['#9653f2','#d4b6ff','#3c2263','M20 34Q30 9 57 7 55 34 30 44Z M22 30 8 32 18 19 30 18M34 42 32 56 45 46 46 34M20 45 9 56M13 43 7 49M24 51 17 58M44 21a5 5 0 1 0-10 0 5 5 0 1 0 10 0'],
+ employee:['#fa611a','#ffbd85','#622608','M32 5V15M6 31H15M49 31H58M12 11 20 19M52 11 44 19M20 36a14 14 0 1 1 24 0L39 45H25Z M25 51H39M29 57H35M32 45V34L27 29M32 34 37 29']
+};
+const markOf=s=>regalia[s.room||s.id];
+function colors(s){
+ const [ribbon,foil,leather]=markOf(s);
+ return `--ribbon:${ribbon};--foil:${foil};--leather:${leather}`;
+}
+function emblem(s){
+ return `<svg class="insignia" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="${markOf(s)[3]}"/></svg>`;
+}
 function pass(story){
-  return `<div class="pass"><p class="kicker">30 週年特展識別牌</p><em>VIP</em><strong>${story.role}</strong><p>${story.badge}</p></div>`;
+ return `<div class="pass" style="${colors(story)}"><p class="kicker">30 週年特展識別牌</p>${emblem(story)}<em>VIP</em><strong>${story.role}</strong><p>${story.badge}</p></div>`;
+}
+function hangingPass(s){
+ const [ribbon,foil,leather,d]=markOf(s);
+ return `<div class="portrait-pass" role="img" aria-label="${s.role}專屬 VIP 識別牌">${image('lanyard')}
+ <svg class="pass-print" viewBox="0 0 1672 941" aria-hidden="true">
+  <path d="M903 0H993L988 85V143H910L908 85Z" fill="${ribbon}" style="mix-blend-mode:color"/>
+  <path d="M903 0H993L988 85V143H910L908 85Z" fill="${ribbon}" opacity=".32"/>
+  <path d="M914 0L919 130M982 0L979 130" stroke="${foil}" stroke-width="2.5" stroke-dasharray="4 3" opacity=".9"/>
+  <path d="M788 212H916V242H907Q887 260 907 273H990Q1015 261 995 242H981V212H1118Q1145 212 1145 241V673Q1095 666 1084 706Q1076 740 1113 764H789Q762 764 762 736V239Q762 212 788 212Z" fill="${ribbon}" style="mix-blend-mode:color" opacity=".88"/>
+  <g fill="none" stroke="${foil}" stroke-linejoin="round" stroke-linecap="round">
+   <path d="${d}" stroke-width="3" transform="translate(922 357)"/>
+   <path d="M842 567H886M1020 567H1064" stroke-width="1.8"/>
+   <path d="M782 280V234H830 M1078 234H1125V280M782 695V741H830" opacity=".8" stroke-width="2.5"/>
+  </g>
+  <text x="954" y="578" font-size="${s.role.length>4?23:26}" font-weight="600" text-anchor="middle" fill="${foil}" letter-spacing="2">${s.role}</text>
+ </svg></div>`;
 }
 function progress(){
   return `<div class="entry-path"><ol aria-label="入場步驟">${steps.map((step,i)=>
@@ -66,7 +98,7 @@ function entrance(){
       <h2 id="invitation-title" tabindex="-1">這座展廳為你而開</h2>
       <p class="hero-lead">選擇你的身分，領取專屬 VIP 識別牌。</p>
       <div class="role-list" aria-label="選擇身分">${stories.map(story=>
-        `<button type="button" data-action="choose" data-story="${story.id}">${story.role} <span aria-hidden="true">↗</span></button>`).join('')}</div>
+        `<button type="button" style="${colors(story)}" data-action="choose" data-story="${story.id}">${emblem(story)}${story.role}</button>`).join('')}</div>
       <div class="actions"><button class="text-link" type="button" data-action="reset">← 回邀請函</button></div>`;
   } else if(stage===2){
     content = `<p class="kicker">情義有你・力</p>
@@ -74,30 +106,46 @@ function entrance(){
       ${pass(selected)}
       <div class="actions">${button('推開展廳大門 '+arrow(),'doors')}<button class="text-link" type="button" data-action="welcome">重選身分</button></div>`;
   } else {
-    content = `<p class="kicker">${selected.role}｜${selected.theme}</p>
+    content = `<p class="kicker gallery-role" style="${colors(selected)}">${emblem(selected)}${selected.role}｜${selected.theme}</p>
       <h2 id="invitation-title" tabindex="-1">大哥 30，因你而力</h2>
-      <p class="hero-lead">${selected.badge}<br>三幅故事，三個與你有關的現場。選一幅，走近看看。</p>
+      <p class="hero-lead">${selected.badge}<br>選一幅畫，走進夥伴的故事。</p>
       <button class="text-link change-gallery" data-action="welcome" type="button">更換觀展身分</button>`;
   }
   return `<section class="hero entry-book${stage===3?' museum':''}" id="invitation" tabindex="-1" aria-labelledby="invitation-title">
-      <div class="scene" data-view="${scenes[stage]}">${image(scenes[stage])}</div>${stage===3 ? '<div class="door-panes" aria-hidden="true"></div>' : ''}
+      <div class="scene" data-view="${scenes[stage]}">${stage===2?hangingPass(selected):image(scenes[stage])}</div>${stage===3 ? '<div class="door-panes" aria-hidden="true"></div>' : ''}
       <div class="wrap"><div class="hero-copy">${content}</div>${stage===3?museumWall():''}</div>${progress()}</section>`;
 }
+function exhibitImage(s){
+ if(s.tile==null)return image(s.image,s.alt);
+ return `<span class="scene-crop" role="img" aria-label="${s.alt}"><img alt="" src="${art.panels}" style="--column:${s.tile%4};--row:${Math.floor(s.tile/4)}"></span>`;
+}
+function carvedFrame(id){
+ const rails=[[0,0,0,300],[300,0,90,390],[300,390,180,300],[0,390,270,390]];
+ return `<svg class="walnut" viewBox="0 0 300 390" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="stain-${id}" x2="0" y2="1">
+ ${['#361907','#c58b52','#84522b','#492411','#9e6033','#603118','#321509','#b98346','#ffdb8b','#422211'].map((c,i)=>`<stop offset="${[0,6,13,21,43,62,75,83,90,100][i]}%" stop-color="${c}"/>`).join('')}</linearGradient>
+ <pattern id="grain-${id}" width="112" height="24" patternUnits="userSpaceOnUse">
+ <g stroke="#2b0d04" stroke-width="1" opacity=".55" fill="none">
+ <path d="M0 6Q30 3 56 6T112 6M0 11C28 12 38 5 72 10Q98 15 112 11M0 15Q38 13 56 15T112 15M0 19Q68 17 112 19"/><ellipse cx="45" cy="11" rx="15" ry="1.7"/></g></pattern>
+ <g id="leaf-${id}" fill="none" stroke-linecap="round">
+ <path d="M8 8Q20 17 49 10T94 12M14 12Q35 4 31 12T22 11M35 13Q53 22 63 11T73 12M17 6Q48 18 54 5" stroke="#2f1508" stroke-width="4"/>
+ <path d="M8 7Q20 16 49 9T94 11M14 11Q35 3 31 11T22 10M35 12Q53 21 63 10T73 11M17 5Q48 17 54 4" stroke="#edbd70" stroke-width="2"/>
+ </g></defs>
+ ${rails.map(([x,y,angle,w])=>`<g transform="translate(${x} ${y}) rotate(${angle})">
+ <path d="M0 0H${w}l-24 24H24Z" fill="url(#stain-${id})"/><path d="M0 0H${w}l-24 24H24Z" fill="url(#grain-${id})"/>
+ <use href="#leaf-${id}"/><use href="#leaf-${id}" transform="translate(${w} 0) scale(-1 1)"/>
+ <path d="M85 11H${w-85}" stroke="#edc785" stroke-width="3.2" stroke-dasharray="2 5" stroke-linecap="round"/>
+ </g>`).join('')}
+ ${rails.map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a}) translate(12 12)"><circle r="8.5" fill="#4b2613" stroke="#d19355"/><path fill="#eabd72" d="M0-9Q2-2 9 0Q2 2 0 9Q-2 2-9 0Q-2-2 0-9"/></g>`).join('')}
+ </svg>`;
+}
 function museumWall(){
-  const related={
-    community:['community','business','customer'],
-    government:['government','customer','community'],
-    customer:['customer','government','employee'],
-    business:['business','startup','community'],
-    startup:['startup','business','employee'],
-    employee:['employee','customer','startup']
-  };
-  return `<div class="museum-collection"><p class="museum-guide">選一幅故事開始觀展<span>左右滑動，探索三幅故事</span></p><nav class="museum-wall" aria-label="選擇展廳故事">
-    ${related[selected.id].map((id,i)=>{
-      const s=stories.find(s=>s.id===id);
+  return `<div class="museum-collection"><p class="museum-guide">左右滑動看三幅作品</p><nav class="museum-wall" aria-label="${selected.role}展廳故事">
+    ${exhibits.filter(s=>s.room===selected.id).map(s=>{
       return `<a class="exhibit" href="#story/${s.id}">
-        <div class="exhibit-art">${image(s.image,s.alt)}<span class="art-note">AI 情境示意</span></div>
-        <div class="exhibit-label"><span class="exhibit-theme">${s.role}</span><h3>${s.title}</h3><p>${s.person}</p><span class="exhibit-open">觀看故事</span></div>
+        <div class="exhibit-art">${exhibitImage(s)}${carvedFrame(s.id)}</div>
+        <h3 class="exhibit-label">${s.title.replace('，','，<wbr>')}</h3>
       </a>`;
     }).join('')}
   </nav></div>`;
@@ -143,10 +191,11 @@ function home(){
     </div></section><div class="signoff">繼續 Open Possible，為你能所不能</div>`;
 }
 function storyPage(story){
-  const next = stories[(stories.indexOf(story)+1)%stories.length];
+  const room=exhibits.filter(s=>s.room===story.room);
+  const next=room[(room.indexOf(story)+1)%room.length];
   return `<section class="feature" data-story-id="${story.id}">
-      ${image(story.image,story.alt)}
-      <div class="wrap"><a class="text-link" href="#gallery/${selected.id}">回到展廳選故事</a>
+      ${exhibitImage(story)}
+      <div class="wrap"><a class="text-link" href="#gallery/${story.room}">回到展廳選故事</a>
         <p class="kicker">${story.theme} ／ ${story.role}</p><h1 id="view-title" tabindex="-1">${story.title.replace('，','，<br>')}</h1>
         <p class="summary">${story.intro}</p></div><span class="illustration">AI 情境示意</span>
     </section>
@@ -171,8 +220,8 @@ function storyPage(story){
       <div class="actions">${button('下載識別牌 ↓','download')}
       <button class="button secondary" type="button" data-action="share" hidden>分享識別牌 ${arrow()}</button></div>
       <p class="status" role="status"></p></div></section>
-    <div class="story-more"><div class="wrap"><a class="text-link" href="#story/${next.id}">下一則｜${next.role} ${arrow()}</a><a class="text-link" href="#interview">雙領袖跨時空對談 ${arrow()}</a>
-    <a class="button more-stories" href="#partners/${story.id}"><strong lang="en">MORE</strong>全部夥伴故事</a></div></div>`;
+    <div class="story-more"><div class="wrap"><a class="text-link" href="#story/${next.id}">下一則｜${next.title}</a><a class="text-link" href="#interview">雙領袖跨時空對談</a>
+    <a class="button more-stories" href="#partners/${story.room}"><strong lang="en">MORE</strong>全部夥伴故事</a></div></div>`;
 }
 function interviewPage(){
   return `<section class="interview-hero">${image('wave')}
@@ -262,15 +311,17 @@ reduced.addEventListener('change',()=>{paused=reduced.matches;setup()});
 function showRoute(moveFocus=true){
  let route=location.hash.slice(1)||'home';
  const gallery=stories.find(s=>route==='gallery/'+s.id);
+ const badge=stories.find(s=>route==='badge/'+s.id);
+ if(badge){selected=badge;route='invitation'}
  if(gallery){selected=gallery;route='invitation'}
- const story=stories.find(s=>route==='story/'+s.id);
+ const story=exhibits.find(s=>route==='story/'+s.id);
  const partner=stories.find(s=>route==='partners/'+s.id);
  if(route==='partners')route='invitation';
  if(!story&&!partner&&!root(route)&&route!=='interview')route='home';
  closeNav();
  if(partner)choice=stories.indexOf(partner);
- if(gallery||!(root(lastRoute)&&root(route))){
-   if(root(route))stage=gallery?3:0;
+ if(gallery||badge||!(root(lastRoute)&&root(route))){
+   if(root(route))stage=gallery?3:badge?2:0;
    main.innerHTML=story?storyPage(story):partner?partnersPage():route==='interview'?interviewPage():home();
    const share=$('[data-action=share]');
    if(share&&navigator.share&&navigator.canShare)share.hidden=false;
@@ -342,15 +393,20 @@ async function makeBadge(story){
   const w=1350*background.width/background.height;
   ctx.drawImage(background,(1080-w)/2,0,w,1350);
   const tone=ctx.createLinearGradient(0,0,0,1350);
-  tone.addColorStop(0,'#17110ddb');
+  const [ribbon,foil,leather,d]=markOf(story);
+  tone.addColorStop(0,leather+'f2');
   tone.addColorStop(.55,'#17110de0');
   tone.addColorStop(1,'#17110d7a');
   ctx.fillStyle=tone;
   ctx.fillRect(0,0,1080,1350);
-  ctx.strokeStyle='#e6af79';ctx.lineWidth=2;
+  ctx.fillStyle=ribbon;ctx.fillRect(792,0,142,320);
+  ctx.fillStyle=leather;ctx.beginPath();ctx.arc(863,327,108,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle=foil;ctx.lineWidth=4;ctx.stroke();
+  ctx.save();ctx.translate(793,257);ctx.scale(2.18,2.18);ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(d));ctx.restore();
+  ctx.strokeStyle=foil;ctx.lineWidth=2;
   ctx.strokeRect(53,53,974,1244);
   ctx.drawImage(brand,103,102,285,285*brand.height/brand.width);
-  ctx.fillStyle='#ffbf82';
+  ctx.fillStyle=foil;
   ctx.font='700 34px Microsoft JhengHei,sans-serif';
   ctx.fillText('情義有你・力｜30 週年特展',103,258);
   ctx.font='italic 184px Georgia,serif';
@@ -371,7 +427,7 @@ async function makeBadge(story){
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error('Canvas export failed')),'image/png'));
 }
 async function exportBadge(share, control){
-  const story = stories.find(item=>location.hash===`#story/${item.id}`);
+  const story = exhibits.find(item=>location.hash===`#story/${item.id}`);
   const status = main.querySelector('.status');
   if(!story || !status) return;
   control.disabled=true;
