@@ -159,7 +159,7 @@ function focusStory(s){
 function timeline(){
  return `<section id="history" tabindex="-1" aria-labelledby="histitle"><div class="wrap">
  <p class="chapterlabel">03　／　1997 — 2026</p><h2 class="display" id="histitle">30 年影響力事件地圖</h2>
- <p class="sub">從做生意、做公益、緊急救援，到永續、文化與運動。選一個議題，沿著三個十年，看台灣大和夥伴一起做過哪些事。</p>
+ <p class="sub">台灣大和夥伴一起，帶來哪些改變？選一個議題，沿著三個十年，看產業、社會與日常生活如何一起向前。</p>
  <div class="ruler"><div class="filters" role="group" aria-label="依議題篩選">${topics.map((topic,i)=>`<button data-action="topic" data-i="${i}" aria-pressed="${i===topicIndex}">${topic}</button>`).join('')}</div>
  <div class="decades" role="group" aria-label="跳至年代">${dates.map((date,i)=>`<button data-action="decade" data-i="${i}">${date}</button>`).join('')}</div></div>
  <div class="track"><div class="clock"><span id="year"></span><div id="meter"></div><small id="position"></small>
@@ -167,7 +167,7 @@ function timeline(){
  <div class="dates">${rows()}</div></div></div></section>`;
 }
 function rows(){
- return records.filter(r=>!topicIndex||r[1]===topicIndex).map(([y,t,who,title,copy,skill,ref])=>`<article data-year="${y}" data-d="${Math.floor((y-1997)/10)}"><span>${y}　／　${topics[t]}</span><h4>${who}</h4><h3>${title}</h3><p>${copy}</p>
+ return records.filter(r=>!topicIndex||r[1]===topicIndex||r[7].includes(topicIndex)).map(([y,t,who,title,copy,skill,ref,extra])=>`<article data-year="${y}" data-d="${Math.floor((y-1997)/10)}"><span>${y}　／　${[t,...extra].map(i=>topics[i]).join('・')}</span><h4>${who}</h4><h3>${title}</h3><p>${copy}</p>
  <div class="attrs"><b>${skill}</b><a target="_blank" rel="noopener" href="${refs[ref]}">資料來源 ↗</a>${ref===8?`<a target="_blank" rel="noopener" href="${stories[1].more[1]}">應用紀錄 ↗</a>`:ref===6?`<a target="_blank" rel="noopener" href="https://corp.taiwanmobile.com/files/social-responsibility/CSR_0312_2010_small.pdf#page=54">2007－2008 年支援紀錄 ↗</a>`:""}</div>
  ${[2,5,8].includes(ref)?`<figure>${image(({2:'shop',5:'sun',8:'drill'})[ref],'',true)}<figcaption>${({2:'鹿港黃氏炸雞',5:'太陽光電案場示意',8:'高雄消防搜救演練'})[ref]}</figcaption></figure>`:""}${ref===5||ref===8?`<a href="#story/${ref===5?"community":"government"}" class="jump readcase">延伸閱讀　${ref===5?"伯立歐家園":"高雄消防局"}的故事 ↗</a>`:""}</article>`).join('');
 }
@@ -224,20 +224,20 @@ function storyPage(story){
       ${image('wave','')}<div class="wrap">
         <div class="card-intro">
           <p class="kicker">領取專屬 VIP 識別牌</p>
-          <h2 class="display" id="card-title">下一個不可能，<wbr>換你出題</h2>
-          <p>分享這張識別牌，邀夥伴一起接力解題。</p>
+          <h2 class="display" id="card-title">這一步，因你而做到</h2>
+          <p>領取你的 VIP 識別牌，分享你認同的故事，也向一路同行的夥伴說聲謝謝。</p>
         </div>
         <figure class="card-proof">
           <img width="1080" height="1350" hidden alt="">
           <figcaption>${pass(story)}<p>${badgeLines[story.id].join('')}</p></figcaption>
         </figure>
         <div class="card-editor">
-          <label class="question" for="wish">你想和台灣大一起做到什麼？</label>
-          <div class="prompt"><input id="wish" maxlength="36" placeholder="寫下你的下一道難題（選填）" autocomplete="off" aria-describedby="wish-hint limit"><small id="limit">0 / 36</small></div>
+          <label class="question" for="wish">你想對同行夥伴說的一句話</label>
+          <div class="prompt"><input id="wish" maxlength="36" placeholder="寫一句感謝的話（選填）" autocomplete="off" aria-describedby="wish-hint limit"><small id="limit">0 / 36</small></div>
           <p id="wish-hint" class="hint">文字會印在圖卡上，只在這台裝置處理。</p>
           <div class="actions">
-            <button class="button" type="button" data-action="share" disabled hidden>分享圖卡</button>
-            <button class="button" type="button" data-action="download" disabled>下載圖卡</button>
+            <button class="button" type="button" data-action="share" disabled hidden>分享這份感謝</button>
+            <button class="button" type="button" data-action="download" disabled>下載我的識別牌</button>
             <button class="copy-story" type="button" data-action="copy-story">複製故事連結</button>
           </div>
           <p class="status" role="status"></p>
@@ -487,7 +487,7 @@ function wrappedText(ctx,text,x,y,maxWidth,lineHeight){
   }
   if(line) ctx.fillText(line,x,y);
 }
-const relayLine='下一個不可能，換你出題';
+const relayLine='這一步，因你而做到';
 let disposeCard=()=>{};
 let cardArt;
 function cardImages(){
@@ -550,7 +550,7 @@ async function makeBadge(story,wish){
   const size=Math.min(66,Math.floor(880/Math.max(...lines.map(s=>s.length))));
   lines.forEach((s,i)=>label(s,716+offset+i*91,size));
   if(wish){
-    label('我想和台灣大一起做到',926,33,foil);
+    label('想對同行的你說',926,33,foil);
     // Two lines of up to 18 full-width characters, even at the input limit.
     ctx.fillStyle=ivory;ctx.font='600 44px '+sans;
     wrappedText(ctx,wish,100,1002,880,62);
@@ -612,7 +612,7 @@ function setupCard(story){
     try{
       // Use the already rendered file while the user gesture is still active.
       await navigator.share({title:'大哥 30，因你而力｜'+title,
-        text:badgeLines[story.id].join('')+'\n'+relayLine+'\n'+url,files:[file]});
+        text:[badgeLines[story.id].join(''),input.value.trim(),relayLine,url].filter(Boolean).join('\n'),files:[file]});
     }catch(error){
       if(error.name!=='AbortError')status.textContent='無法開啟分享選單，請先下載圖卡，再貼到社群。';
     }
