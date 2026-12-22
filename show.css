@@ -541,6 +541,39 @@ body:has(.pause[aria-label="播放動畫"]) .edge i:before{animation-play-state:
  .dialogue-topic .dialogue-grid h3{font-size:23px;margin-top:9px}
  .dialogue-topic .dialogue-grid p:not(.kicker){font-size:16px}
 }
+
+.question-wall{background:var(--paper);color:var(--navy);padding:70px 0}
+.question-wall .wrap{max-width:1000px}
+.question-wall .kicker{color:#a3400c;font-size:14px}
+.wall-intro h2{font-size:clamp(29px,4vw,52px);line-height:1.3;margin:14px 0 20px;letter-spacing:-.03em}
+.wall-intro>p:last-child{max-width:42em;font-size:17px}
+.question-form{margin:32px 0 45px}
+.question-form label{display:block;font-weight:700;margin-bottom:10px}
+.question-form textarea{display:block;width:100%;resize:vertical;min-height:130px;border:1px solid #17265a55;border-radius:0;background:#fffaf4;color:var(--navy);padding:18px;font:inherit;font-size:16px}
+.question-form textarea::placeholder{color:#63616d}
+.question-form-foot{display:flex;justify-content:space-between;gap:16px;margin:10px 0 20px;font-size:14px;color:#615c56}
+.question-length{white-space:nowrap}
+.question-form .button{background:var(--navy);border-color:var(--navy);color:white}
+.question-form .button:hover{background:#283c74}
+.question-form .button:disabled{opacity:.6;cursor:wait}
+.wall-status{font-size:15px;margin-top:12px;min-height:1.7em}
+.wall-heading{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:2px solid var(--navy);padding-bottom:16px}
+.wall-heading h3{font-size:23px}.question-total{font-size:15px}
+.question-list{display:grid;grid-template-columns:1fr 1fr;column-gap:38px}
+.question-list article{padding:25px 0;border-bottom:1px solid #17265a33;min-width:0}
+.question-list article>p{font-size:20px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.question-list article>div{display:flex;justify-content:space-between;gap:14px;margin-top:18px;color:#65616b;font-size:14px}
+.question-list time{white-space:nowrap}
+.wall-empty{padding:28px 0;font-size:16px;grid-column:1/-1}
+.wall-more{display:block;margin:26px auto 0;border:1px solid var(--navy);padding:10px 22px;background:none;color:var(--navy);font-size:16px}
+@media(max-width:600px){
+ .question-wall{padding:46px 0}
+ .question-list{grid-template-columns:1fr}
+ .wall-heading h3{font-size:21px}
+ .question-list article>p{font-size:18px}
+ .question-form-foot{font-size:13px}
+}
+
 /* The proof is the very same PNG offered for sharing. */
 .share-panel{scroll-margin-top:52px;color:var(--ink);background:#110e0d}
 .share-panel .wrap{max-width:1100px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:7%;align-items:center}

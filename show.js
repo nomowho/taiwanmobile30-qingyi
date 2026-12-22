@@ -245,6 +245,7 @@ function storyPage(story){
         </div>
       </div>
     </section>
+    ${questionWall(story)}
     <div class="story-more"><div class="wrap"><a class="text-link" href="#story/${next.id}">下一則｜${next.title}</a><a class="text-link" href="#interview">雙領袖跨時空對談</a>
     <a class="button more-stories" href="#partners/${story.room}"><strong lang="en">MORE</strong>全部夥伴故事</a></div></div>`;
 }
@@ -426,7 +427,10 @@ function showRoute(moveFocus=true){
    if(root(route))stage=gallery?3:badge?2:0;
    disposeCard();
    main.innerHTML=story?storyPage(story):partner?partnersPage():route==='interview'?interviewPage():home();
-   if(story)disposeCard=setupCard(story);
+   if(story){
+     const stopCard=setupCard(story),stopWall=setupQuestionWall(story);
+     disposeCard=()=>{stopCard();stopWall()};
+   }
    setup();
  }
  lastRoute=route;
@@ -487,6 +491,76 @@ function wrappedText(ctx,text,x,y,maxWidth,lineHeight){
   }
   if(line) ctx.fillText(line,x,y);
 }
+const questionApi='https://taiwanmobile30-qingyi.mighty-harp-8860.chatgpt.site/api/questions';
+function questionWall(story){
+ return `<section class="question-wall" aria-labelledby="wall-title"><div class="wrap">
+  <div class="wall-intro"><p class="kicker">和夥伴一起，繼續 Open Possible</p>
+  <h2 id="wall-title">下一個不可能，<wbr>換你出題</h2>
+  <p>這個故事，讓你想到哪一道還沒解開的題目？留下你想和台灣大一起解決的問題，讓更多夥伴看見。</p></div>
+  <form class="question-form">
+   <label for="next-question">我想和台灣大一起解決⋯⋯</label>
+   <textarea id="next-question" name="question" rows="3" minlength="8" maxlength="180" required placeholder="例如，如何讓偏鄉長輩不用出遠門，也能學會辨識詐騙？" aria-describedby="question-note"></textarea>
+   <div class="question-form-foot"><p id="question-note">問題會公開顯示，請勿填寫個人聯絡資料。</p><span class="question-length">0 / 180</span></div>
+   <button class="button" type="submit">留下我的問題</button>
+   <p class="wall-status" role="status"></p>
+  </form>
+  <div class="wall-heading"><h3>夥伴留下的問題</h3><p class="question-total" aria-live="polite">讀取中</p></div>
+  <div class="question-list"></div>
+  <button class="wall-more" type="button" hidden>看更多問題</button>
+ </div></section>`;
+}
+function setupQuestionWall(story){
+ const form=$('.question-form'),input=$('#next-question'),list=$('.question-list');
+ const total=$('.question-total'),status=$('.wall-status'),more=$('.wall-more');
+ const controller=new AbortController();
+ let cursor=null,busy=false,requestId=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+ function display(items,append){
+  if(!append)list.replaceChildren();
+  for(const item of items){
+   const article=document.createElement('article'),body=document.createElement('p'),meta=document.createElement('div');
+   body.textContent=item.question;
+   const context=document.createElement('span'),date=document.createElement('time');
+   context.textContent=item.project;
+   date.dateTime=item.createdAt;date.textContent=new Date(item.createdAt).toLocaleDateString('zh-TW');
+   meta.append(context,date);article.append(body,meta);list.append(article);
+  }
+  if(!list.children.length){const p=document.createElement('p');p.className='wall-empty';p.textContent='這裡還沒有問題。你想邀夥伴一起解決什麼？';list.append(p)}
+ }
+ async function getPage(append=false){
+  const query=cursor&&append?'?before='+encodeURIComponent(cursor):'';
+  const response=await fetch(questionApi+query,{signal:controller.signal});
+  if(!response.ok)throw Error('load');
+  const data=await response.json();
+  display(data.items,append);total.textContent='累積 '+data.total+' 道問題';
+  cursor=data.next;more.hidden=!cursor;
+ }
+ input.addEventListener('input',()=>{$('.question-length').textContent=input.value.length+' / 180'});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(busy||!form.reportValidity())return;
+  const question=input.value.trim();
+  if(question.length<8){status.textContent='請寫下至少 8 個字，讓夥伴更了解你的問題。';return}
+  busy=true;const btn=form.querySelector('button');btn.disabled=true;status.textContent='正在留下你的問題⋯⋯';
+  try{
+   const response=await fetch(questionApi,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:requestId,question,storyId:story.id}),signal:controller.signal});
+   const data=await response.json();
+   if(!response.ok)throw Error(data.error||'問題未送出，請稍後再試。');
+   input.value='';$('.question-length').textContent='0 / 180';
+   requestId=crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+   status.textContent='已收到你的問題，謝謝你邀夥伴一起思考。';
+   try{await getPage()}catch{status.textContent+=' 問題牆暫時無法更新，請稍後重新整理。'}
+  }catch(error){if(error.name!=='AbortError')status.textContent=error.message==='Failed to fetch'?'問題未送出，請檢查連線後再試。':error.message}
+  finally{busy=false;btn.disabled=false}
+ });
+ more.addEventListener('click',async()=>{
+  more.disabled=true;
+  try{await getPage(true)}catch(error){if(error.name!=='AbortError')status.textContent='暫時無法載入更多問題，請稍後再試。'}
+  finally{more.disabled=false}
+ });
+ getPage().catch(error=>{if(error.name!=='AbortError'){total.textContent='暫時無法載入';const p=document.createElement('p');p.textContent='問題牆連線中斷，請稍後重新整理。';list.replaceChildren(p)}});
+ return ()=>controller.abort();
+}
+
 const relayLine='這一步，因你而做到';
 let disposeCard=()=>{};
 let cardArt;
