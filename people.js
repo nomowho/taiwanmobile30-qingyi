@@ -526,6 +526,27 @@ const projectNames={
  'employee-volunteers':'花蓮愛心志工銀髮宴',
  'employee-coding':'Coding Fun 偏鄉玩程式'
 };
+// Two editorial lines per keepsake, independent of the welcome message.
+const badgeLines={
+ community:['因為有你，讓烈日','照亮往前走的每一步。'],
+ 'community-relief':['因為有你，想捐款的那一刻，','撥一通電話就能幫上忙。'],
+ 'community-charityguard':['因為有你，捐款的人','能多一分把握，少一分擔心。'],
+ government:['因為有你，走進濃煙的隊友，','身後有人看得見他的腳步。'],
+ 'government-satellite':['因為有你，風雨過後，','那聲「我平安」又傳了出去。'],
+ 'government-fraudalliance':['因為有你，這裡發現的線索，','成了別處及時的提醒。'],
+ customer:['因為有你，爸媽接到陌生來電，','多了一個能一起查證的人。'],
+ 'customer-watch':['因為有你，爸爸照樣去散步，','家人也能放點心。'],
+ 'customer-earthquake':['因為有你，家人分頭安頓時，','還能聽見彼此的聲音。'],
+ business:['因為有你，幾間小工廠','湊成了一張綠電訂單。'],
+ 'business-chicken':['因為有你，老闆出門採買，','熟客還是能打老號碼點餐。'],
+ 'business-reservation':['因為有你，店裡忙著上菜，','客人也能打電話訂到位。'],
+ startup:['因為有你，玩家儲值時，','也能支持教他過關的實況主。'],
+ 'startup-parking':['因為有你，台北一格車位的點子，','一路開到了日本。'],
+ 'startup-appworks':['因為有你，新創團隊的點子，','有了第一批試用的人。'],
+ employee:['因為有你，客人問過的難題，','成了同事手上的好工具。'],
+ 'employee-volunteers':['因為有你，花蓮這桌年菜，','一連十八年都有熟面孔。'],
+ 'employee-coding':['因為有你，孩子第一次寫程式，','卡住時有人陪他再試一次。']
+};
 const exhibits=stories.flatMap(base=>[
  {...base,room:base.id},
  ...companionStories.map((item,tile)=>({item,tile})).filter(x=>x.item[0]===base.id).map(({item,tile})=>{

@@ -220,15 +220,31 @@ function storyPage(story){
       <p class="kicker">三十而立　／　${story.person}</p><h2 class="display">${story.stat} <small>${story.unit}</small></h2><div class="event-list">
       ${story.events.map(([marker,title,desc])=>`<div class="event">${/^\d{4}$/.test(marker) ? `<time datetime="${marker}">${marker}</time>` : `<span class="topic">${marker}</span>`}<h3>${title}</h3><p>${desc}</p></div>`).join('')}
       </div><div class="references"><a target="_blank" rel="noopener" href="${story.url}">${story.source} ↗</a>${story.more?`<a target="_blank" rel="noopener" href="${story.more[1]}">${story.more[0]} ↗</a>`:""}${(story.moreSources||[]).map(([title,url])=>`<a target="_blank" rel="noopener" href="${url}">${title} ↗</a>`).join('')}<a href="#history">30 年影響力事件地圖 →</a></div></div></section>
-    <section class="share-panel">${image('share','',true)}<div class="wrap">
-      <p class="kicker">你的 VIP 識別牌</p><h2 class="display">下一個不可能，換你出題</h2>
-      ${pass(story)}
-      <label class="question" for="wish">你想和台灣大一起做到什麼？</label>
-      <div class="prompt"><input id="wish" maxlength="36" placeholder="寫下你的下一道難題（選填）" autocomplete="off"><small id="limit">0 / 36</small></div>
-      <p class="hint">文字會印在識別牌上，只在這台裝置處理。</p>
-      <div class="actions">${button('下載識別牌 ↓','download')}
-      <button class="button secondary" type="button" data-action="share" hidden>分享識別牌 ${arrow()}</button></div>
-      <p class="status" role="status"></p></div></section>
+    <section class="share-panel" id="keepsake" aria-labelledby="card-title" tabindex="-1" style="${colors(story)}">
+      ${image('wave','')}<div class="wrap">
+        <div class="card-intro">
+          <p class="kicker">領取專屬 VIP 識別牌</p>
+          <h2 class="display" id="card-title">下一個不可能，<wbr>換你出題</h2>
+          <p>分享這張識別牌，邀夥伴一起接力解題。</p>
+        </div>
+        <figure class="card-proof">
+          <img width="1080" height="1350" hidden alt="">
+          <figcaption>${pass(story)}<p>${badgeLines[story.id].join('')}</p></figcaption>
+        </figure>
+        <div class="card-editor">
+          <label class="question" for="wish">你想和台灣大一起做到什麼？</label>
+          <div class="prompt"><input id="wish" maxlength="36" placeholder="寫下你的下一道難題（選填）" autocomplete="off" aria-describedby="wish-hint limit"><small id="limit">0 / 36</small></div>
+          <p id="wish-hint" class="hint">文字會印在圖卡上，只在這台裝置處理。</p>
+          <div class="actions">
+            <button class="button" type="button" data-action="share" disabled hidden>分享圖卡</button>
+            <button class="button" type="button" data-action="download" disabled>下載圖卡</button>
+            <button class="copy-story" type="button" data-action="copy-story">複製故事連結</button>
+          </div>
+          <p class="status" role="status"></p>
+          <input class="manual-link" aria-label="故事連結" readonly hidden>
+        </div>
+      </div>
+    </section>
     <div class="story-more"><div class="wrap"><a class="text-link" href="#story/${next.id}">下一則｜${next.title}</a><a class="text-link" href="#interview">雙領袖跨時空對談</a>
     <a class="button more-stories" href="#partners/${story.room}"><strong lang="en">MORE</strong>全部夥伴故事</a></div></div>`;
 }
@@ -399,7 +415,8 @@ function showRoute(moveFocus=true){
  const badge=stories.find(s=>route==='badge/'+s.id);
  if(badge){selected=badge;route='invitation'}
  if(gallery){selected=gallery;route='invitation'}
- const story=exhibits.find(s=>route==='story/'+s.id);
+ const cardRoute=route.startsWith('card/');
+ const story=exhibits.find(s=>route===(cardRoute?'card/':'story/')+s.id);
  const partner=stories.find(s=>route==='partners/'+s.id);
  if(route==='partners')route='invitation';
  if(!story&&!partner&&!root(route)&&route!=='interview')route='home';
@@ -407,15 +424,15 @@ function showRoute(moveFocus=true){
  if(partner)choice=stories.indexOf(partner);
  if(gallery||badge||!(root(lastRoute)&&root(route))){
    if(root(route))stage=gallery?3:badge?2:0;
+   disposeCard();
    main.innerHTML=story?storyPage(story):partner?partnersPage():route==='interview'?interviewPage():home();
-   const share=$('[data-action=share]');
-   if(share&&navigator.share&&navigator.canShare)share.hidden=false;
+   if(story)disposeCard=setupCard(story);
    setup();
  }
  lastRoute=route;
  mark(story||partner?'invitation':route);
  document.title=(story?story.role+'｜':partner?'全部夥伴故事｜':route==='interview'?'跨時空對談｜':'')+'情義有你・力｜台灣大哥大 30 週年特展';
- const target=['invitation','history','dialog'].includes(route)?$('#'+route):null;
+ const target=story&&cardRoute?$('#keepsake'):['invitation','history','dialog'].includes(route)?$('#'+route):null;
  if(route==='invitation')scrollToInvitation(moveFocus&&scrollY<innerHeight*2?behavior():'instant');
  else if(target)target.scrollIntoView({behavior:moveFocus&&scrollY<innerHeight*2?behavior():'instant'});
  else window.scrollTo({top:0,behavior:'instant'});
@@ -470,77 +487,150 @@ function wrappedText(ctx,text,x,y,maxWidth,lineHeight){
   }
   if(line) ctx.fillText(line,x,y);
 }
-async function makeBadge(story){
+const relayLine='下一個不可能，換你出題';
+let disposeCard=()=>{};
+let cardArt;
+function cardImages(){
+  if(!cardArt)cardArt=Promise.all([loadArt('wave'),loadArt('brand'),$('.footer-marks img:last-child').decode().then(()=>$('.footer-marks img:last-child'))])
+    .catch(error=>{cardArt=null;throw error});
+  return cardArt;
+}
+async function makeBadge(story,wish){
+  const [wave,brand,gvm]=await cardImages();
   const canvas=document.createElement('canvas');
   canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d');
-  const [background,brand]=await Promise.all([loadArt('wave'),loadArt('brand')]);
-  ctx.fillStyle='#17110d';
-  ctx.fillRect(0,0,1080,1350);
-  const w=1350*background.width/background.height;
-  ctx.drawImage(background,(1080-w)/2,0,w,1350);
-  const tone=ctx.createLinearGradient(0,0,0,1350);
   const [ribbon,foil,leather,d]=markOf(story);
-  tone.addColorStop(0,leather+'f2');
-  tone.addColorStop(.55,'#17110de0');
-  tone.addColorStop(1,'#17110d7a');
-  ctx.fillStyle=tone;
-  ctx.fillRect(0,0,1080,1350);
-  ctx.fillStyle=ribbon;ctx.fillRect(792,0,142,320);
-  ctx.fillStyle=leather;ctx.beginPath();ctx.arc(863,327,108,0,2*Math.PI);ctx.fill();
-  ctx.strokeStyle=foil;ctx.lineWidth=4;ctx.stroke();
-  ctx.save();ctx.translate(793,257);ctx.scale(2.18,2.18);ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(d));ctx.restore();
-  ctx.strokeStyle=foil;ctx.lineWidth=2;
-  ctx.strokeRect(53,53,974,1244);
-  ctx.drawImage(brand,103,102,285,285*brand.height/brand.width);
-  ctx.fillStyle=foil;
-  ctx.font='700 34px Microsoft JhengHei,sans-serif';
-  ctx.fillText('情義有你・力｜30 週年特展',103,258);
-  ctx.font='italic 184px Georgia,serif';
-  ctx.fillText('VIP',95,492);
-  ctx.fillStyle='#fff1df';
-  ctx.font='700 79px Microsoft JhengHei,sans-serif';
-  ctx.fillText(story.role,103,610);
-  ctx.font='44px Microsoft JhengHei,sans-serif';
-  wrappedText(ctx,story.badge,104,756,815,65);
-  ctx.fillStyle='#ffe2bd';
-  ctx.font='700 36px Microsoft JhengHei,sans-serif';
-  const wish=$('#wish')?.value.trim();
-  if(wish){
-    ctx.fillText('我想和台灣大一起做到',103,975);
-    ctx.fillStyle='#fff8ee';ctx.font='700 44px Microsoft JhengHei,sans-serif';
-    wrappedText(ctx,wish,103,1060,840,65)
-  }else ctx.fillText('下一個不可能，換你出題',103,1210);
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error('Canvas export failed')),'image/png'));
-}
-async function exportBadge(share, control){
-  const story = exhibits.find(item=>location.hash===`#story/${item.id}`);
-  const status = main.querySelector('.status');
-  if(!story || !status) return;
-  control.disabled=true;
-  status.textContent='正在製作識別牌…';
-  try {
-    const blob=await makeBadge(story);
-    const name=`台灣大哥大30週年_VIP識別牌_${story.role.replace('／','-')}.png`;
-    const file=new File([blob],name,{type:'image/png'});
-    if(share && navigator.canShare?.({files:[file]})){
-      await navigator.share({title:'情義有你・力｜VIP 識別牌',text:'下一個不可能，換你出題',files:[file]});
-      status.textContent='已開啟分享。';
-    } else {
-      const url=URL.createObjectURL(blob);
-      const anchor=document.createElement('a');
-      anchor.href=url; anchor.download=name;
-      document.body.append(anchor);
-      anchor.click();
-      anchor.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),4000);
-      status.textContent='識別牌已下載。';
-    }
-  } catch(error) {
-    status.textContent=error.name==='AbortError' ? '' : '目前無法匯出，請再試一次或選擇下載。';
-  } finally {
-    control.disabled=false;
+  const ivory='#fff6ea';
+  const sans='"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+  function label(text,y,size,color=ivory,weight=700,x=100,max=880){
+    ctx.fillStyle=color;
+    ctx.font=weight+' '+size+'px '+sans;
+    ctx.fillText(text,x,y,max);
   }
+  function line(x,y,to,color){
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(to,y);
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+  }
+  const w=1350*wave.width/wave.height;
+  ctx.drawImage(wave,(1080-w)/2,0,w,1350);
+  const tone=ctx.createLinearGradient(0,0,0,1350);
+  tone.addColorStop(0,leather+'fa');
+  tone.addColorStop(.43,leather+'b8');
+  tone.addColorStop(.72,'#160e0bd1');
+  tone.addColorStop(1,'#100c0bed');
+  ctx.fillStyle=tone;ctx.fillRect(0,0,1080,1350);
+  ctx.strokeStyle=foil+'aa';ctx.lineWidth=2;ctx.strokeRect(46,46,988,1258);
+
+  // Stitched ribbon and the same emblem the visitor wore into this hall.
+  const silk=ctx.createLinearGradient(773,0,934,0);
+  silk.addColorStop(0,leather);silk.addColorStop(.18,ribbon);
+  silk.addColorStop(.7,ribbon);silk.addColorStop(1,leather);
+  ctx.fillStyle=silk;ctx.fillRect(773,0,161,278);
+  ctx.strokeStyle=foil;ctx.setLineDash([7,6]);
+  ctx.strokeRect(787,-10,133,270);ctx.setLineDash([]);
+  ctx.fillStyle=leather;
+  for(const radius of [125,111]){
+    ctx.beginPath();ctx.arc(854,270,radius,0,2*Math.PI);
+    if(radius===125)ctx.fill();
+    ctx.lineWidth=radius===125?5:1.5;ctx.stroke();
+  }
+  ctx.save();ctx.translate(780,196);ctx.scale(2.31,2.31);
+  ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.stroke(new Path2D(d));ctx.restore();
+  ctx.drawImage(brand,100,96,278,278*brand.height/brand.width);
+  ctx.drawImage(gvm,410,96,116,116*gvm.naturalHeight/gvm.naturalWidth);
+  label('大哥 30，因你而力',248,49,foil);
+  ctx.fillStyle=foil;ctx.font='italic 154px Georgia,serif';ctx.fillText('VIP',90,433);
+  label(story.role,431,57,ivory,700,392,330);
+  line(100,501,980,foil+'94');
+  const offset=wish?0:84;
+  label(projectNames[story.id],599+offset,40,foil);
+  const lines=badgeLines[story.id];
+  const size=Math.min(66,Math.floor(880/Math.max(...lines.map(s=>s.length))));
+  lines.forEach((s,i)=>label(s,716+offset+i*91,size));
+  if(wish){
+    label('我想和台灣大一起做到',926,33,foil);
+    // Two lines of up to 18 full-width characters, even at the input limit.
+    ctx.fillStyle=ivory;ctx.font='600 44px '+sans;
+    wrappedText(ctx,wish,100,1002,880,62);
+  }
+  line(100,1134,980,foil+'94');
+  label(relayLine,1235,49,foil);
+  label('情義有你・力',1233,38,ivory,700,750,230);
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG export failed')),'image/png'));
+}
+function setupCard(story){
+  const panel=$('#keepsake'), input=$('#wish'), preview=$('.card-proof img');
+  const fallback=$('.card-proof figcaption'), status=$('.share-panel .status');
+  const download=$('[data-action=download]'), share=$('[data-action=share]');
+  const manual=$('.manual-link');
+  const title=projectNames[story.id];
+  const url='https://nomowho.github.io/taiwanmobile30-qingyi/#story/'+story.id;
+  const name='台灣大哥大30週年_VIP識別牌_'+story.role+'_'+title+'.png';
+  let revision=0,timer,objectUrl,file;
+  async function render(ticket){
+    try{
+      const wish=input.value.trim();
+      const blob=await makeBadge(story,wish);
+      if(ticket!==revision)return;
+      if(objectUrl)URL.revokeObjectURL(objectUrl);
+      objectUrl=URL.createObjectURL(blob);
+      preview.src=objectUrl;
+      preview.alt=[story.role+' VIP 識別牌',title,badgeLines[story.id].join(''),wish,relayLine].filter(Boolean).join('｜');
+      preview.hidden=false;fallback.hidden=true;
+      download.disabled=false;
+      if(navigator.share&&navigator.canShare){
+        file=new File([blob],name,{type:'image/png'});
+        try{share.hidden=!navigator.canShare({files:[file]})}catch{share.hidden=true}
+        download.classList.toggle('secondary',!share.hidden);
+        share.disabled=false;
+      }
+    }catch{
+      if(ticket!==revision)return;
+      preview.hidden=true;fallback.hidden=false;
+      status.textContent='圖卡製作失敗，請重新整理頁面，或先複製故事連結。';
+    }
+  }
+  function refresh(){
+    clearTimeout(timer);
+    const ticket=++revision;
+    $('#limit').textContent=input.value.length+' / 36';
+    status.textContent='';
+    download.disabled=share.disabled=true;
+    if(ticket===1)render(ticket);
+    else timer=setTimeout(()=>render(ticket),140);
+  }
+  input.addEventListener('input',refresh);
+  download.addEventListener('click',()=>{
+    const a=document.createElement('a');
+    a.href=objectUrl;a.download=name;panel.append(a);a.click();a.remove();
+    status.textContent='已開始下載，儲存後即可分享圖卡。';
+  });
+  share.addEventListener('click',async()=>{
+    status.textContent='';
+    try{
+      // Use the already rendered file while the user gesture is still active.
+      await navigator.share({title:'大哥 30，因你而力｜'+title,
+        text:badgeLines[story.id].join('')+'\n'+relayLine+'\n'+url,files:[file]});
+    }catch(error){
+      if(error.name!=='AbortError')status.textContent='無法開啟分享選單，請先下載圖卡，再貼到社群。';
+    }
+  });
+  $('[data-action=copy-story]').addEventListener('click',async()=>{
+    try{
+      await navigator.clipboard.writeText(url);
+      status.textContent='已複製〈'+title+'〉故事連結。';
+    }catch{
+      manual.value=url;manual.hidden=false;manual.focus();manual.select();
+      status.textContent='請複製下方的故事連結。';
+    }
+  });
+  refresh();
+  return ()=>{
+    revision++;clearTimeout(timer);
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+  };
 }
 
 document.addEventListener('click',event=>{
@@ -603,11 +693,8 @@ document.addEventListener('click',event=>{
       control.setAttribute('aria-pressed',String(sound));
       break;
     }
-    case 'download': exportBadge(false,control); break;
-    case 'share': exportBadge(true,control); break;
   }
 });
-document.addEventListener('input',e=>{if(e.target.id==='wish')$('#limit').textContent=e.target.value.length+' / 36'});
 window.addEventListener('hashchange',()=>showRoute());
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 showRoute(false);
