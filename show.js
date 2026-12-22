@@ -156,87 +156,21 @@ function focusStory(s){
  return `<a href="#story/${s.id}" class="storypic">${image(s.image,s.alt)}<small class="illustration">AI 情境示意</small><span>${s.person} <b>↗</b></span></a>
  <div class="caption"><div class="caption-title"><p class="case-project">${projectNames[s.id]}</p><h3><a href="#story/${s.id}">${s.title}</a></h3></div><a class="jump" href="#story/${s.id}">閱讀故事 ↗</a></div>`;
 }
-const impactTitles={
-0:'轉帳，不必趕銀行',9:'資深球員，有自己的賽場',6:'急救團隊，共用一張網',
-10:'街頭藝術，也能用聽的',3:'善意，跟著一通電話抵達',11:'回收，多一個順路的地方',
-1:'山裡的農產，接到山外的訂單',12:'湖畔音樂，向每個人開放',4:'救急的善款，多一條路',
-7:'災難現場，保持聯絡',13:'下一站比賽，有人一起支持',14:'選購手機，也能支持綠能',
-15:'每天的連線，用上更多綠電',16:'站上世界，也有長期後援',2:'人不在店裡，訂單照樣接',
-18:'線路斷了，連結還在',17:'好故事，多一條成長的路',8:'濃煙之中，也看得見隊友',
-5:'用屋頂的陽光，準備未來的照護'};
-const impactPhotos={2:['shop','案例照片'],3:['tile',0],7:['herogovernment','AI 情境示意'],8:['drill','消防演練'],17:['people','案例照片'],18:['tile',2],5:['sun','案場示意']};
-const impactRelated={2:'business-chicken',3:'community-relief',4:'community-relief',5:'community',8:'government',18:'government-satellite'};
-const impactPalette={1:['#c9d8d9','#176475'],2:['#ead2c1','#a54527'],3:['#becfda','#263f68'],4:['#d3d9c1','#52664b'],5:['#ddd1c7','#886045'],6:['#ccd6cf','#355d50']};
-function impactGraphic(r){
- const ref=r[6],[paper,ink]=impactPalette[r[1]];
- const phone='<rect x="191" y="42" width="116" height="196" rx="17" fill="#faf6ed" stroke="currentColor" stroke-width="5"/><path d="M228 55h42M240 224h19" stroke="currentColor" stroke-width="4"/>';
- const drawings={
- 0:phone+'<path d="M93 119h74l-17-17m17 17-17 17M404 162h-73l17-17m-17 17 17 17" fill="none" stroke="currentColor" stroke-width="5"/><text x="249" y="155" text-anchor="middle" font-size="48">＄</text>',
- 6:'<path d="M250 140 110 85M250 140 390 85M250 140 110 227M250 140 390 227" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/><circle cx="250" cy="140" r="40" fill="currentColor"/><path d="M233 140h34M250 123v34" stroke="#faf6ed" stroke-width="8"/>'+[[110,85],[390,85],[110,227],[390,227]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><rect x="-33" y="-26" width="66" height="50" fill="#faf6ed"/><path d="M-12 0h24M0-12v24" stroke="currentColor" stroke-width="5"/></g>').join(''),
- 10:'<path d="M88 225h146v15H88zM148 225V107l54 23-54 33 37 27-37 35z" fill="currentColor"/><circle cx="172" cy="87" r="23" fill="currentColor"/><g transform="translate(145 0)">'+phone+'<path d="M231 129h16l18-19v55l-18-18h-16zM279 119q24 19 0 38" fill="none" stroke="currentColor" stroke-width="4"/></g>',
- 11:'<rect x="161" y="92" width="178" height="137" rx="8" fill="currentColor"/><path d="M147 92h206M177 76h145" stroke="currentColor" stroke-width="9"/><rect x="215" y="34" width="70" height="108" rx="8" fill="#faf6ed" stroke="currentColor" stroke-width="4"/><path d="M237 22h26v12M232 88h36M250 70v36" stroke="currentColor" stroke-width="5"/><path d="m228 174 20-18 20 18m-8-8 12 34h-25m11 0h-35l6-16" fill="none" stroke="#faf6ed" stroke-width="5"/>',
- 1:'<path d="M0 208 125 40l130 168M166 205 316 63l184 142" fill="currentColor" opacity=".24"/><path d="M38 240q125-88 209-22t242-10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M110 216v-56h66v56M99 160l44-35 44 35" fill="#faf6ed" stroke="currentColor" stroke-width="4"/><path d="M303 150h102v67H303zM290 217h128" fill="#faf6ed" stroke="currentColor" stroke-width="4"/><path d="m187 179 91-32m-18-5 18 5-11 16" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/>',
- 12:'<path d="M0 195q70-25 143 0t150 0 207 0M0 221q70-25 143 0t150 0 207 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M153 180h195l-40-60H192z" fill="currentColor"/><path d="M206 122v57m56-57v57m44-57v57" stroke="#faf6ed" stroke-width="3"/><g stroke="currentColor" stroke-width="3"><path d="M101 55v43m-23-22h46M382 32v45m-23-22h46M331 77v24m-13-12h26"/></g><path d="M254 97V51l36-8v43" fill="none" stroke="currentColor" stroke-width="4"/><ellipse cx="247" cy="99" rx="12" ry="8" fill="currentColor"/><ellipse cx="283" cy="88" rx="12" ry="8" fill="currentColor"/>',
- 4:phone+'<text x="249" y="143" text-anchor="middle" font-size="37" font-weight="700">5180</text><path d="M78 183q31-56 61-7 30-49 61 7l-61 48zM325 183q31-56 61-7 30-49 61 7l-61 48z" fill="currentColor" opacity=".55"/>',
- 14:phone+'<path d="M250 187q-58-25-31-81 62-4 53 45M239 186l17-58" fill="currentColor"/><circle cx="111" cy="110" r="30" fill="#faf6ed"/><path d="M102 110h18M111 101v18M363 173h30" stroke="currentColor" stroke-width="4"/>',
- 15:'<circle cx="370" cy="65" r="31" fill="#faf6ed"/><path d="M126 135h238l28 94H98z" fill="currentColor"/><g stroke="#faf6ed" stroke-width="2"><path d="M130 166h243M115 198h266M176 135l-11 94M245 135v94M310 135l12 94"/></g><path d="M163 230v24M326 230v24" stroke="currentColor" stroke-width="5"/><text x="105" y="88" font-size="38" font-weight="700">RE100</text>',
- 13:'<path d="M80 53h340l45 196H35z" fill="currentColor" opacity=".5"/><g stroke="#faf6ed" fill="none" stroke-width="2"><path d="M95 63h310l36 174H59zM110 63 83 237M390 63l26 174M75 143h350M250 63v80"/></g><path d="M52 142h396" stroke="currentColor" stroke-width="7"/><ellipse cx="337" cy="70" rx="22" ry="31" transform="rotate(35 337 70)" fill="none" stroke="currentColor" stroke-width="5"/><path d="m320 96-24 33" stroke="currentColor" stroke-width="9"/><circle cx="190" cy="93" r="8" fill="#faf6ed"/>'
- };
- const golf='<path d="M0 225q150-119 309-51t191 8V280H0z" fill="currentColor" opacity=".35"/><path d="M298 188V52l63 18-63 22" fill="none" stroke="currentColor" stroke-width="4"/><ellipse cx="297" cy="200" rx="30" ry="8" fill="currentColor"/><circle cx="164" cy="144" r="26" fill="#faf6ed"/><path d="m162 173-19 40" stroke="currentColor" stroke-width="6"/><circle cx="185" cy="217" r="5" fill="#faf6ed"/>';
- return '<svg class="impact-graphic" viewBox="0 0 500 280" aria-hidden="true" style="color:'+ink+';background:'+paper+'"><path d="M0 36H500M0 245H500" stroke="currentColor" opacity=".1"/>'+((ref===9||ref===16)?golf:drawings[ref]||drawings[15])+'</svg>';
-}
-function impactVisual(r){
- const p=impactPhotos[r[6]];
- if(!p)return impactGraphic(r);
- if(p[0]==='tile')return '<span class="impact-atlas">'+exhibitImage({image:'panels',tile:p[1],alt:''})+'</span><small class="impact-image-note">AI 情境示意</small>';
- return image(p[0],'',true)+'<small class="impact-image-note">'+p[1]+'</small>';
-}
-let impactDecade=-1,impactOpenRef=null;
-function impactEntries(){
- return records.filter(r=>(!topicIndex||r[1]===topicIndex||r[7].includes(topicIndex))&&(impactDecade<0||Math.floor((r[0]-1997)/10)===impactDecade));
-}
-function impactCards(){
- return impactEntries().map(r=>'<button class="impact-card" type="button" data-action="impact-open" data-ref="'+r[6]+'" aria-haspopup="dialog" aria-label="'+r[0]+' 年，'+impactTitles[r[6]]+'"><span class="impact-year">'+r[0]+'<span aria-hidden="true">＋</span></span><span class="impact-picture">'+impactVisual(r)+'</span><strong>'+impactTitles[r[6]]+'</strong></button>').join('')||'<p class="impact-empty">這個年代尚未收錄此議題的事件。你可以切換年代或看全部。</p>';
-}
 function timeline(){
  return `<section id="history" tabindex="-1" aria-labelledby="histitle"><div class="wrap">
-  <div class="impact-heading"><div><p class="chapterlabel">03　／　1997 — 2026</p><h2 id="histitle"><span>影響</span><b>30</b><small>一起做到的改變</small></h2></div><p class="sub">每一格，都是和夥伴一起走過的一步。<br>選一個瞬間，看見誰的生活因此變得不一樣。</p></div>
-  <div class="ruler"><div class="filters" role="group" aria-label="依議題篩選">${topics.map((topic,i)=>`<button data-action="topic" data-i="${i}" aria-pressed="${i===topicIndex}">${topic}</button>`).join('')}</div>
-  <div class="impact-browse"><div class="decades" role="group" aria-label="依年代篩選"><button data-action="decade" data-i="-1" aria-pressed="${impactDecade===-1}">全部年代</button>${dates.map((date,i)=>`<button data-action="decade" data-i="${i}" aria-pressed="${impactDecade===i}">${date}</button>`).join('')}</div><p id="impact-count" aria-live="polite">${impactEntries().length} 個改變的瞬間</p></div></div>
-  <div class="impact-wall">${impactCards()}</div><p class="impact-footnote">30 年持續累積的影響，從這 ${records.length} 個瞬間開始。點開卡片，閱讀故事與資料來源。</p>
-  </div><dialog id="impact-detail" aria-labelledby="impact-detail-title"></dialog></section>`;
+ <p class="chapterlabel">03　／　1997 — 2026</p><h2 class="display" id="histitle">30 年影響力事件地圖</h2>
+ <p class="sub">台灣大和夥伴一起，帶來哪些改變？選一個議題，沿著三個十年，看產業、社會與日常生活如何一起向前。</p>
+ <div class="ruler"><div class="filters" role="group" aria-label="依議題篩選">${topics.map((topic,i)=>`<button data-action="topic" data-i="${i}" aria-pressed="${i===topicIndex}">${topic}</button>`).join('')}</div>
+ <div class="decades" role="group" aria-label="跳至年代">${dates.map((date,i)=>`<button data-action="decade" data-i="${i}">${date}</button>`).join('')}</div></div>
+ <div class="track"><div class="clock"><span id="year"></span><div id="meter"></div><small id="position"></small>
+ <div class="stepper"><button aria-label="上一件事" data-action="previous">↑</button><button aria-label="下一件事" data-action="next">↓</button></div></div>
+ <div class="dates">${rows()}</div></div></div></section>`;
 }
-function refreshImpact(){
- $('.impact-wall').innerHTML=impactCards();
- $('#impact-count').textContent=impactEntries().length+' 個改變的瞬間';
- all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===topicIndex)));
- all('.decades button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===impactDecade)));
+function rows(){
+ return records.filter(r=>!topicIndex||r[1]===topicIndex||r[7].includes(topicIndex)).map(([y,t,who,title,copy,skill,ref,extra])=>`<article data-year="${y}" data-d="${Math.floor((y-1997)/10)}"><span>${y}　／　${[t,...extra].map(i=>topics[i]).join('・')}</span><h4>${who}</h4><h3>${title}</h3><p>${copy}</p>
+ <div class="attrs"><b>${skill}</b><a target="_blank" rel="noopener" href="${refs[ref]}">資料來源 ↗</a>${ref===8?`<a target="_blank" rel="noopener" href="${stories[1].more[1]}">應用紀錄 ↗</a>`:ref===6?`<a target="_blank" rel="noopener" href="https://corp.taiwanmobile.com/files/social-responsibility/CSR_0312_2010_small.pdf#page=54">2007－2008 年支援紀錄 ↗</a>`:""}</div>
+ ${[2,5,8].includes(ref)?`<figure>${image(({2:'shop',5:'sun',8:'drill'})[ref],'',true)}<figcaption>${({2:'鹿港黃氏炸雞',5:'太陽光電案場示意',8:'高雄消防搜救演練'})[ref]}</figcaption></figure>`:""}${ref===5||ref===8?`<a href="#story/${ref===5?"community":"government"}" class="jump readcase">延伸閱讀　${ref===5?"伯立歐家園":"高雄消防局"}的故事 ↗</a>`:""}</article>`).join('');
 }
-function openImpact(ref){
- const r=records.find(item=>item[6]===ref);
- if(!r)return;
- impactOpenRef=ref;
- const [year,t,who,title,copy,skill,source,extra]=r, entries=impactEntries(),index=entries.indexOf(r);
- const dialog=$('#impact-detail');
- dialog.innerHTML=`<div class="impact-detail-plate">
- <button class="impact-close" type="button" data-action="impact-close" aria-label="關閉事件故事">×</button>
- <div class="impact-detail-image">${impactVisual(r)}</div>
- <div class="impact-detail-copy"><p class="impact-detail-year">${year}<span>${[t,...extra].map(i=>topics[i]).join('・')}</span></p>
- <h2 id="impact-detail-title" tabindex="-1">${impactTitles[ref]}</h2>
- <p class="impact-detail-who">${who}</p><p class="impact-detail-summary">${copy}</p>
- <p class="impact-detail-skill">一起做到的能力 <b>${skill}</b></p>
- <div class="impact-detail-links"><a href="${refs[source]}" target="_blank" rel="noopener">閱讀資料來源</a>${impactRelated[ref]?`<a href="#story/${impactRelated[ref]}" data-action="impact-read">走進夥伴故事</a>`:''}</div>
- </div>
- <div class="impact-detail-nav"><button type="button" data-action="impact-prev" ${index<=0?'disabled':''}>上一個瞬間</button><span>${index+1} / ${entries.length}</span><button type="button" data-action="impact-next" ${index===entries.length-1?'disabled':''}>下一個瞬間</button></div></div>`;
- if(!dialog.open)dialog.showModal();
- document.body.classList.add('impact-modal-open');
- dialog.onclose=()=>document.body.classList.remove('impact-modal-open');
- dialog.onclick=e=>{
-  if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}
- };
- $('#impact-detail-title').focus({preventScroll:true});
-}
-
 function partnersPage(){
   return `<section class="index" id="partners" tabindex="-1" aria-labelledby="partners-title">
     <div class="wrap"><p class="chapterlabel">01　／　有情・有義</p><div class="section-head">
@@ -431,9 +365,21 @@ function update(){
    }
    return;
  }
+ const arr=all('.dates article'), offset=line(),track=$('.track').getBoundingClientRect();
  updateInvitationPin();
  const h=$('#history').getBoundingClientRect().top, p=$('.launch').getBoundingClientRect().bottom;
  mark(h<innerHeight*.42?'history':$('#dialog').getBoundingClientRect().top<innerHeight*.55?'interview':p<innerHeight*.42?'invitation':'home');
+ const cur=Math.max(0,arr.filter(x=>x.getBoundingClientRect().top<offset+Math.min(155,innerHeight*.19)).length-1);
+ if(cur!==active||!arr[cur].classList.contains('on')){
+   active=cur;const row=arr[cur];
+   arr.forEach((a,i)=>a.classList.toggle('on',i===cur));
+   $('#year').innerHTML=`<strong>${row.dataset.year}</strong>`;
+   $('#meter').style.setProperty('--end',(100*(cur+1)/arr.length)+'%');
+   $('#position').textContent=`${String(cur+1).padStart(2,'0')}  /  ${String(arr.length).padStart(2,'0')}`;
+   $('[data-action=previous]').disabled=!cur;
+   $('[data-action=next]').disabled=cur===arr.length-1;
+   all('.decades button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.i===row.dataset.d));
+ }
 }
 function jumpToRow(row){
  if(!row)return;
@@ -459,8 +405,6 @@ window.addEventListener('scroll',schedule,{passive:true});
 window.addEventListener('resize',()=>{setClockOffset();schedule()});
 reduced.addEventListener('change',()=>{paused=reduced.matches;setup()});
 function showRoute(moveFocus=true){
- $('#impact-detail')?.close();
- document.body.classList.remove('impact-modal-open');
  let route=location.hash.slice(1)||'home';
  const updatedStories={'community-giving':'community-charityguard','government-ambulance':'government-satellite','government-lake':'government-fraudalliance','customer-artwalk':'customer-earthquake','business-harvest':'business-reservation','startup-studio':'startup-appworks','employee-paper':'employee-volunteers'};
  const previousId=route.startsWith('story/')?route.slice(6):'';
@@ -789,16 +733,10 @@ document.addEventListener('click',event=>{
       $('.picked').innerHTML=focusStory(stories[choice]);break;
     case 'topic':
       topicIndex=+control.dataset.i;
-      refreshImpact();break;
-    case 'decade':impactDecade=+control.dataset.i;refreshImpact();break;
-    case 'impact-open':openImpact(+control.dataset.ref);break;
-    case 'impact-close':$('#impact-detail').close();break;
-    case 'impact-prev':case 'impact-next':{
-      const entries=impactEntries(),index=entries.findIndex(r=>r[6]===impactOpenRef);
-      const next=entries[index+(control.dataset.action==='impact-next'?1:-1)];
-      if(next)openImpact(next[6]);
-      break;
-    }
+      all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b===control)));
+      $('.dates').innerHTML=rows();update();jumpToRow($('.dates article'));break;
+    case 'decade':jumpToRow($('.dates article[data-d="'+control.dataset.i+'"]'));break;
+    case 'previous':case 'next':jumpToRow(all('.dates article')[active+(control.dataset.action==='next'?1:-1)]);break;
     case 'welcome': playFootsteps(); replaceEntrance(1); break;
     case 'reset': replaceEntrance(0); break;
     case 'choose': selected=stories.find(s=>s.id===control.dataset.story); replaceEntrance(2); break;
