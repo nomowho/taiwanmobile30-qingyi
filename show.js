@@ -186,13 +186,6 @@ function portraits(preview=false){
 }
 function home(){
   return `${launch()}${entrance()}
-    <div class="era-transition" role="group" aria-label="跨越二十四年的對談">
-      <div class="wrap era-track">
-        <div class="era-point"><time datetime="2003">2003</time><span>《遠見》封面專訪</span></div>
-        <div class="era-span"><span>24 年</span></div>
-        <div class="era-point era-next"><time datetime="2027">2027</time><span>30 週年擬訪</span></div>
-      </div>
-    </div>
     <section id="dialog" tabindex="-1" class="interlude">${image('wave','',true)}<div class="wrap">
     <p class="kicker">02　／　2003 × 2027</p><h2 class="display">雙領袖跨時空對談</h2>
     ${portraits(true)}
@@ -342,7 +335,7 @@ function updateInvitationPin(){
  panel.style.setProperty('--invitation-top',top+'px');
  const startingPosition=$('.launch').getBoundingClientRect().bottom;
  panel.toggleAttribute('data-pinned',startingPosition<top-1);
- panel.inert=$('.era-transition').getBoundingClientRect().top<=header;
+ panel.inert=$('#dialog').getBoundingClientRect().top<=header;
 }
 function scrollToInvitation(scrollBehavior){
  const panel=$('#invitation');
